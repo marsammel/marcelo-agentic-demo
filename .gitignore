@@ -1,0 +1,12 @@
+target/
+node_modules/
+dist/
+.idea/
+*.iml
+.env
+.env.*
+*.pem
+*.p12
+.claude/settings.local.json
+runs/.active
+runs/.sessions.json

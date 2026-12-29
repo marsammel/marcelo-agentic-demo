@@ -1,0 +1,26 @@
+{
+  "phase": 1,
+  "base": "main",
+  "phases": {
+    "1": "Harness",
+    "2": "Parity suite, proven against the .NET reference",
+    "3": "Legacy app: Java 8 on WebLogic",
+    "4": "Migration to Java 21 and Spring Boot",
+    "5": "CI and security",
+    "6": "Dashboard and demo"
+  },
+  "gates": [
+    { "name": "harness tests", "from": 1, "run": "node --test \"tests/harness/*.test.mjs\"" },
+    { "name": "protected files", "from": 1, "check": "protected" },
+    { "name": "no disabled tests", "from": 1, "check": "disabled-tests" },
+    { "name": "acceptance evidence", "from": 1, "check": "evidence" },
+    { "name": "parity vs reference", "from": 2, "run": null },
+    { "name": "legacy build and tests", "from": 3, "run": null },
+    { "name": "parity vs legacy", "from": 3, "run": null },
+    { "name": "modern build and tests", "from": 4, "run": null },
+    { "name": "architecture rules", "from": 4, "run": null },
+    { "name": "coverage threshold", "from": 4, "run": null },
+    { "name": "parity vs modern", "from": 4, "run": null },
+    { "name": "security scan", "from": 5, "run": null }
+  ]
+}

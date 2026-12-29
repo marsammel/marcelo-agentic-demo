@@ -1,0 +1,67 @@
+// Deterministic checks used by the gates. Each returns a list of problems; an empty list means PASS.
+import { execFileSync } from 'node:child_process'
+import fs from 'node:fs'
+import path from 'node:path'
+import { ROOT, activeRun, readJson, walk } from './lib.mjs'
+import { protectedArea, readPolicy } from '../.claude/hooks/guard.mjs'
+
+const git = (root, ...args) => execFileSync('git', ['-C', root, ...args], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] })
+
+/** Second layer behind the guard hook: catches protected files changed by any route. */
+export function protectedFiles(root = ROOT, unlocked = process.env.GUARD_UNLOCK ?? '') {
+  const base = readJson(path.join(root, 'gates.json')).base
+  const fork = git(root, 'merge-base', base, 'HEAD').trim()
+  const changed = [
+    ...git(root, 'diff', '--name-only', '--no-renames', '-z', fork).split('\0'),
+    ...git(root, 'ls-files', '--others', '--exclude-standard', '-z').split('\0'),
+  ].filter(Boolean)
+  // Policy comes from the base branch, so a branch cannot loosen the rules it is judged by.
+  const show = (f) => JSON.parse(git(root, 'show', `${fork}:${f}`))
+  const policy = { areas: show('.claude/protected.json'), phase: show('gates.json').phase }
+  return [...new Set(changed)].flatMap((f) => {
+    const p = protectedArea(f, { root, policy, unlocked })
+    return p ? [`${f} changed but is protected (${p.name})`] : []
+  })
+}
+
+const DISABLED = /@(Disabled|Ignore)\b|\b(it|test|describe)\.(skip|todo|only)\s*\(|\bskip:\s*(true|['"`])|\bassumeTrue\s*\(\s*false/
+export function disabledTests(root = ROOT) {
+  const isTest = (p) => /\/src\/test\/.*\.java$|\.test\.(m?js|tsx?)$/.test(p) && !p.includes('/tests/harness/')
+  return walk(root, isTest).flatMap((f) => fs.readFileSync(f, 'utf8').split('\n').flatMap((l, i) =>
+    DISABLED.test(l) ? [`${path.relative(root, f)}:${i + 1} ${l.trim()}`] : []))
+}
+
+/** JUnit XML (Surefire, Failsafe, node --test) → Map of "Class.method" → passed | failed | skipped */
+export function readReports(root = ROOT) {
+  const results = new Map()
+  for (const f of walk(root, (p) => /\/(surefire|failsafe|junit)-reports\/.*\.xml$/.test(p))) {
+    const xml = fs.readFileSync(f, 'utf8')
+    for (const m of xml.matchAll(/<testcase\b([^>]*?)(\/>|>([\s\S]*?)<\/testcase>)/g)) {
+      const attr = (n) => m[1].match(new RegExp(`(?:^|\\s)${n}="([^"]*)"`))?.[1] ?? ''
+      const status = /<(failure|error)\b/.test(m[3] ?? '') ? 'failed' : /<skipped\b/.test(m[3] ?? '') ? 'skipped' : 'passed'
+      const key = `${attr('classname').split('.').at(-1)}.${attr('name').replace(/\(.*$/, '')}`
+      // The same test can run against several apps or parameters. The worst result wins.
+      const rank = { passed: 0, skipped: 1, failed: 2 }
+      if (!results.has(key) || rank[status] > rank[results.get(key)]) results.set(key, status)
+    }
+  }
+  return results
+}
+
+/** Every AC in the active run's change.md must name a test, and that test must have passed. */
+export function evidence(root = ROOT, results = readReports(root)) {
+  const run = activeRun(root)
+  if (!run) return []
+  const file = path.join(run.dir, 'change.md')
+  if (!fs.existsSync(file)) return ['change.md is missing']
+  const text = fs.readFileSync(file, 'utf8').replace(/<!--[\s\S]*?-->/g, '')
+  const acs = [...new Set([...text.matchAll(/^- \*\*(AC-\d+)\*\*/gm)].map((m) => m[1]))]
+  if (!acs.length) return ['change.md has no acceptance criteria']
+  const rows = [...text.matchAll(/^\|\s*(AC-\d+)\s*\|\s*([^|]*?)\s*\|/gm)]
+  return acs.flatMap((ac) => {
+    const tests = rows.filter((r) => r[1] === ac).flatMap((r) => r[2].split(',')).map((t) => t.replace(/`/g, '').trim()).filter(Boolean)
+    if (!tests.length) return [`${ac} has no test`]
+    return tests.flatMap((t) => results.get(t) === 'passed' ? [] : [`${ac} → ${t}: ${results.get(t) ?? 'did not run'}`])
+  })
+}
+export { readPolicy }

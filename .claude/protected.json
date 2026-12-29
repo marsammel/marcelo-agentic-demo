@@ -1,0 +1,17 @@
+{
+  "harness": {
+    "why": "An agent must not edit the rules or checks that judge its own work.",
+    "fromPhase": 1,
+    "paths": [".claude/", "scripts/", "tests/harness/", "gates.json", "CLAUDE.md", "docs/constitution.md", ".github/"]
+  },
+  "parity": {
+    "why": "The parity suite is frozen once the legacy app passes it. Both apps answer to the same tests.",
+    "fromPhase": 4,
+    "paths": ["parity/"]
+  },
+  "legacy": {
+    "why": "The legacy app is the reference. Changing it to match the new one would fake the result.",
+    "fromPhase": 4,
+    "paths": ["legacy/"]
+  }
+}
