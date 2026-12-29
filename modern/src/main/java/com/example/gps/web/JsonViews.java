@@ -5,8 +5,8 @@ import com.example.gps.domain.Position;
 import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.TimeZone;
-import javax.json.Json;
-import javax.json.JsonObjectBuilder;
+import jakarta.json.Json;
+import jakarta.json.JsonObjectBuilder;
 
 /** The JSON that clients see. Missing values are written as null, never left out. */
 final class JsonViews {

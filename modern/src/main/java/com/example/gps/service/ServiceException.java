@@ -1,6 +1,6 @@
 package com.example.gps.service;
 
-import javax.ejb.ApplicationException;
+import jakarta.ejb.ApplicationException;
 
 /** An expected failure. The container rolls the transaction back and passes it on unwrapped. */
 @ApplicationException(rollback = true)
