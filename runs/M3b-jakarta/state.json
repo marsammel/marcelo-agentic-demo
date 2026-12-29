@@ -1,0 +1,21 @@
+{
+  "id": "M3b-jakarta",
+  "title": "javax to jakarta, on a server that supports it",
+  "outcome": "running",
+  "startedAt": "2026-12-29T20:04:36.719Z",
+  "closedAt": null,
+  "pipeline": "agent team",
+  "windows": [],
+  "gates": [],
+  "reviews": [],
+  "human": [
+    {
+      "askedAt": "2026-12-29T20:08:10.836Z",
+      "at": "2026-12-29T20:40:02.740Z",
+      "checkpoint": "plan",
+      "decision": "approved",
+      "note": "yes"
+    }
+  ],
+  "usage": null
+}
