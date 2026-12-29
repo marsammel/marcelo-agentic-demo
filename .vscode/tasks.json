@@ -36,6 +36,24 @@
       }
     },
     {
+      "label": "Demo: open the agent dashboard",
+      "detail": "Rebuilds docs/dashboard.html and opens it",
+      "type": "shell",
+      "command": "node scripts/dashboard.mjs && xdg-open docs/dashboard.html",
+      "problemMatcher": [],
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated",
+        "clear": true
+      },
+      "osx": {
+        "command": "node scripts/dashboard.mjs && open docs/dashboard.html"
+      },
+      "windows": {
+        "command": "node scripts/dashboard.mjs; Start-Process docs/dashboard.html"
+      }
+    },
+    {
       "label": "Demo: watch the simulator",
       "detail": "Shows positions being sent",
       "type": "shell",

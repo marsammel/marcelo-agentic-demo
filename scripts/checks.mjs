@@ -7,14 +7,17 @@ import { protectedArea, readPolicy } from '../.claude/hooks/guard.mjs'
 
 const git = (root, ...args) => execFileSync('git', ['-C', root, ...args], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] })
 
-/** Second layer behind the guard hook: catches protected files changed by any route. */
-export function protectedFiles(root = ROOT, unlocked = process.env.GUARD_UNLOCK ?? '') {
-  const base = readJson(path.join(root, 'gates.json')).base
-  const fork = git(root, 'merge-base', base, 'HEAD').trim()
-  const changed = [
-    ...git(root, 'diff', '--name-only', '--no-renames', '-z', fork).split('\0'),
+const forkPoint = (root) => git(root, 'merge-base', readJson(path.join(root, 'gates.json')).base, 'HEAD').trim()
+function changedFiles(root) {
+  return [
+    ...git(root, 'diff', '--name-only', '--no-renames', '-z', forkPoint(root)).split('\0'),
     ...git(root, 'ls-files', '--others', '--exclude-standard', '-z').split('\0'),
   ].filter(Boolean)
+}
+
+/** Second layer behind the guard hook: catches protected files changed by any route. */
+export function protectedFiles(root = ROOT, unlocked = process.env.GUARD_UNLOCK ?? '') {
+  const fork = forkPoint(root), changed = changedFiles(root)
   // Policy comes from the base branch, so a branch cannot loosen the rules it is judged by.
   const show = (f) => JSON.parse(git(root, 'show', `${fork}:${f}`))
   const policy = { areas: show('.claude/protected.json'), phase: show('gates.json').phase }
@@ -65,5 +68,23 @@ export function evidence(root = ROOT, results = readReports(root)) {
     if (!tests.length) return [`${ac} has no test`]
     return tests.flatMap((t) => results.get(t) === 'passed' ? [] : [`${ac} → ${t}: ${results.get(t) ?? 'did not run'}`])
   })
+}
+
+/** Work packages: no shared paths inside a wave, and every changed product file has an owner. */
+export function workPackages(root = ROOT, changed = changedFiles(root)) {
+  const run = activeRun(root)
+  if (!run || (readJson(run.file, { pipeline: 'agent team' }).pipeline ?? 'single') !== 'agent team') return [] // older runs have no packages
+  const text = fs.readFileSync(path.join(run.dir, 'change.md'), 'utf8').replace(/<!--[\s\S]*?-->/g, '')
+  const packages = [...text.matchAll(/^\|\s*(T\d+)\s*\|\s*([\w-]+)\s*\|\s*(\d+)\s*\|([^|]*)\|/gm)]
+    .map((m) => ({ id: m[1], agent: m[2], wave: +m[3], owns: [...m[4].matchAll(/`([^`]+)`/g)].map((p) => p[1]) }))
+  if (!packages.length) return ['change.md has no work packages']
+  const covers = (owned, file) => owned === file || (owned.endsWith('/') && file.startsWith(owned))
+  const problems = packages.filter((p) => !p.owns.length).map((p) => `${p.id} owns no path`)
+  packages.forEach((a, i) => packages.slice(i + 1).filter((b) => b.wave === a.wave).forEach((b) => {
+    for (const x of a.owns) for (const y of b.owns) if (covers(x, y) || covers(y, x)) problems.push(`${a.id} and ${b.id} share ${x.length > y.length ? x : y} in wave ${a.wave}`)
+  }))
+  const product = changed.filter((f) => /^(modern|web|simulator|k8s)\/|^compose\.yml$/.test(f))
+  for (const f of product) if (!packages.some((p) => p.owns.some((o) => covers(o, f)))) problems.push(`${f} changed but belongs to no package`)
+  return problems
 }
 export { readPolicy }

@@ -5,6 +5,7 @@
       "Bash(node scripts/gates.mjs)",
       "Bash(node scripts/run.mjs *)",
       "Bash(node scripts/metrics.mjs)",
+      "Bash(node scripts/dashboard.mjs)",
       "Bash(node scripts/doctor.mjs)",
        "Bash(node scripts/parity.mjs --url http://localhost:7001)",
       "Bash(node scripts/parity.mjs --url http://localhost:8080)",

@@ -1,0 +1,9 @@
+{
+  "$comment": "What each agent may write, checked by guard.mjs on every call. Paths outside the repo are not limited here. 'orchestrator' is the main session while a run is active.",
+  "orchestrator": { "write": ["^runs/", "^docs/", "^backlog/", "^readme\\.md$"], "why": "The orchestrator coordinates. Send the work to an implementer or a test-writer." },
+  "scout": { "write": ["^runs/[^/]+/scout-[^/]+\\.md$"], "why": "A scout only reports what it finds." },
+  "architect": { "write": ["^runs/[^/]+/change\\.md$"], "why": "The architect plans. Others write the code." },
+  "test-writer": { "write": ["/src/test/"], "why": "The test-writer never touches product code, so it cannot bend the code to its tests." },
+  "implementer": { "write": ["^(modern|web|simulator|k8s)/", "^compose\\.yml$"], "deny": ["/src/test/"], "why": "An implementer cannot edit the tests that judge its work." },
+  "reviewer": { "write": [], "why": "The reviewer reports and never fixes. To try a change, use a copy outside the repo." }
+}
