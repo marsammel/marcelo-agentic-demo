@@ -1,4 +1,4 @@
-# docker compose up --build -d        map: http://localhost:5173   legacy app: http://localhost:7001
+# docker compose up --build -d        map: http://localhost:5173   legacy app: http://localhost:7001   modern app: http://localhost:8080
 name: gps
 services:
   legacy-db:
@@ -13,6 +13,19 @@ services:
     ports: ["127.0.0.1:7001:7001"]
     depends_on: { legacy-db: { condition: service_healthy } }
     healthcheck: { test: ["CMD", "curl", "-fs", "http://localhost:7001/health"], interval: 3s, start_period: 60s, retries: 20 }
+
+  modern-db:
+    image: postgres:16-alpine
+    environment: { POSTGRES_USER: gps, POSTGRES_PASSWORD: gps, POSTGRES_DB: gps } # local demo only, not published
+    volumes: ["./modern/db/schema.sql:/docker-entrypoint-initdb.d/schema.sql:ro"]
+    healthcheck: { test: ["CMD", "psql", "-h", "127.0.0.1", "-U", "gps", "-c", "SELECT 1 FROM device LIMIT 1"], interval: 2s, retries: 30 }
+
+  modern:
+    build: ./modern
+    environment: { DB_HOST: modern-db }
+    ports: ["127.0.0.1:8080:8080"]
+    depends_on: { modern-db: { condition: service_healthy } }
+    healthcheck: { test: ["CMD", "curl", "-fs", "http://localhost:8080/health"], interval: 3s, start_period: 60s, retries: 20 }
 
   web:
     build: { context: ./web, args: { VITE_API_URL: "http://localhost:7001" } }

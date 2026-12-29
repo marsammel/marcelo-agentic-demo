@@ -15,7 +15,7 @@ import javax.json.JsonValue;
 import javax.json.JsonValue.ValueType;
 import javax.json.stream.JsonParser;
 import javax.ws.rs.core.MediaType;
-import javax.xml.bind.DatatypeConverter;
+import javax.xml.datatype.DatatypeFactory;
 import org.apache.commons.io.IOUtils;
 
 /** Reads request bodies by hand, because clients depend on exactly which mistakes are rejected and how. */
@@ -23,6 +23,9 @@ final class JsonBody {
 
     private static final Pattern DATE_TIME =
         Pattern.compile("\\d{4}-\\d\\d-\\d\\dT\\d\\d:\\d\\d:\\d\\d(\\.\\d+)?(Z|[+-]\\d\\d:\\d\\d)?");
+
+    /** DatatypeConverter, which Java 11 removed, used this same parser. Its calendar rules are part of the behaviour. */
+    private static final DatatypeFactory DATES = DatatypeFactory.newDefaultInstance();
 
     /** A field has the wrong type. The caller knows which message to send. */
     static final class ShapeException extends Exception {
@@ -74,7 +77,7 @@ final class JsonBody {
             throw new ShapeException();
         }
         try {
-            return DatatypeConverter.parseDateTime(text).getTime();
+            return DATES.newXMLGregorianCalendar(text).toGregorianCalendar().getTime();
         } catch (IllegalArgumentException e) {
             throw new ShapeException();
         }

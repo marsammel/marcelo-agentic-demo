@@ -5,7 +5,7 @@ One test suite judges both. Claude does most of the work inside a harness that c
 
 I built the legacy app for this demo. It isn't a production system.
 
-**Status:** phase 3 of 6. The harness, the parity suite and the legacy app work. The migration hasn't started; see the [backlog](backlog/README.md).
+**Status:** phase 4 of 6. The harness, the parity suite and the legacy app work. The migration has started: `modern/` runs on Java 21, still on Java EE 8 and WildFly; see the [backlog](backlog/README.md).
 
 ## Where to look
 | Question | File |
@@ -24,7 +24,8 @@ I built the legacy app for this demo. It isn't a production system.
 docker compose up --build -d     # then open http://localhost:5173
 docker compose down -v           # stop and forget the data
 ```
-The legacy app answers on <http://localhost:7001/api/devices>.
+The legacy app answers on <http://localhost:7001/api/devices> and the modern one on <http://localhost:8080/api/devices>.
+For now the map and the simulator use legacy only.
 
 ## Work on it
 Needs Node 22, Git, Claude Code and a container engine such as Rancher Desktop: see [`docs/mac-setup.md`](docs/mac-setup.md).
