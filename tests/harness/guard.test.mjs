@@ -50,6 +50,31 @@ test('the human can unlock one area without opening the others', () => {
 test('PowerShell calls go through the same checks', () =>
   assert.ok(decide({ tool_name: 'PowerShell', cwd: ROOT, tool_input: { command: 'git -C . push' } }, at(1))))
 
+const { roles } = readPolicy(ROOT)
+const as = (agent_type, call, runActive = true) => decide({ cwd: ROOT, agent_type, ...call }, { root: ROOT, policy: { areas, phase: 4, roles, runActive } })
+const W = (file_path) => ({ tool_name: 'Edit', tool_input: { file_path } }), B = (command) => ({ tool_name: 'Bash', tool_input: { command } })
+const MAIN = 'modern/src/main/java/A.java', TEST = 'modern/src/test/java/ATest.java'
+for (const [agent, yes, no] of [
+  ['scout', ['runs/M9-x/scout-web.md'], [MAIN, TEST, 'runs/M9-x/change.md', 'docs/a.md']],
+  ['architect', ['runs/M9-x/change.md'], [MAIN, TEST, 'runs/M9-x/state.json']],
+  ['test-writer', [TEST], [MAIN, 'modern/pom.xml', 'runs/M9-x/change.md']],
+  ['implementer', [MAIN, 'modern/pom.xml', 'compose.yml'], [TEST, 'docs/differences.md', 'legacy/pom.xml', 'gates.json']],
+  ['reviewer', ['../copy/A.java'], [MAIN, TEST, 'runs/M9-x/review-1.md']],
+  [undefined, ['runs/M9-x/review-1-security.md', 'docs/differences.md'], [MAIN, TEST]],
+]) test(`role limits: ${agent ?? 'orchestrator (main session during a run)'}`, () => {
+  for (const f of yes) assert.equal(as(agent, W(f)), null, `should allow ${f}`)
+  for (const f of no) assert.ok(as(agent, W(f)), `should block ${f}`)
+})
+test('role limits also apply to shell writes', () => {
+  assert.ok(as('implementer', B(`echo x > ${TEST}`)))
+  assert.ok(as('reviewer', B(`sed -i s/a/b/ ${MAIN}`)))
+  assert.ok(as('reviewer', B('rm -rf modern')))
+  assert.equal(as('reviewer', B('rm -rf /tmp/copy')), null)
+  assert.equal(as('implementer', B(`cat ${TEST}`)), null)
+})
+test('an unknown agent gets the orchestrator limits during a run', () => assert.ok(as('general-purpose', W(MAIN))))
+test('outside a run, the main session can edit product code', () => assert.equal(as(undefined, W(MAIN), false), null))
+
 const hook = (input) => spawnSync('node', [path.join(ROOT, '.claude/hooks/guard.mjs')], { input, encoding: 'utf8', env: { ...process.env, CLAUDE_PROJECT_DIR: ROOT, GUARD_UNLOCK: '' } })
 test('the real hook exits 2 on a push and 0 on a safe command', () => {
   const run = (command) => hook(JSON.stringify({ tool_name: 'Bash', cwd: ROOT, tool_input: { command } }))

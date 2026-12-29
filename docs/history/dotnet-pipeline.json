@@ -1,0 +1,498 @@
+{
+ "source": "marcelo-gps-demo, rebuilt on 2026-12-29 from delivery/*/agent-log.jsonl",
+ "notes": [
+  "Entries without an agent name are left out: they are helper sessions that repeat the messages of another agent.",
+  "start is null when an agent was continued and its log did not record when.",
+  "D1 has no agent log."
+ ],
+ "runs": [
+  {
+   "id": "D1",
+   "title": "Selected device trail on the map",
+   "outcome": "done",
+   "startedAt": "2026-11-30T18:12:14Z",
+   "closedAt": "2026-11-30T18:40:59Z",
+   "waits": [
+    {
+     "start": "2026-11-30T18:13:30Z",
+     "end": "2026-11-30T18:15:02Z",
+     "what": "plan"
+    },
+    {
+     "start": "2026-11-30T18:41:06Z",
+     "end": "2026-11-30T18:41:28Z",
+     "what": "merge"
+    }
+   ],
+   "sessions": [],
+   "orchestratorCost": null,
+   "helperCost": null
+  },
+  {
+   "id": "D2",
+   "title": "AWS Lambda host (build only, never deployed)",
+   "outcome": "done",
+   "startedAt": "2026-11-30T18:44:43Z",
+   "closedAt": "2026-11-30T18:59:45.809Z",
+   "waits": [
+    {
+     "start": "2026-11-30T18:47:20.301Z",
+     "end": "2026-11-30T18:49:58.388Z",
+     "what": "plan"
+    },
+    {
+     "start": "2026-11-30T18:58:43.920Z",
+     "end": "2026-11-30T18:59:45.809Z",
+     "what": "merge"
+    }
+   ],
+   "sessions": [
+    {
+     "agent": "planner",
+     "task": null,
+     "model": "opus",
+     "start": "2026-11-30T18:45:02.1730000+00:00",
+     "end": "2026-11-30T18:46:19.873Z",
+     "turns": 8,
+     "cost": 0.3804
+    },
+    {
+     "agent": "spec-writer",
+     "task": null,
+     "model": "sonnet",
+     "start": "2026-11-30T18:50:11.6720000+00:00",
+     "end": "2026-11-30T18:50:34.972Z",
+     "turns": 3,
+     "cost": 0.1001
+    },
+    {
+     "agent": "implementer",
+     "task": null,
+     "model": "haiku",
+     "start": "2026-11-30T18:50:53.4230000+00:00",
+     "end": "2026-11-30T18:53:39.523Z",
+     "turns": 20,
+     "cost": 0.0176
+    },
+    {
+     "agent": "reviewer",
+     "task": null,
+     "model": "opus",
+     "start": "2026-11-30T18:54:06.9390000+00:00",
+     "end": "2026-11-30T18:56:22.439Z",
+     "turns": 10,
+     "cost": 0.3822
+    },
+    {
+     "agent": "ac-validator",
+     "task": null,
+     "model": "sonnet",
+     "start": "2026-11-30T18:56:48.0250000+00:00",
+     "end": "2026-11-30T18:57:52.725Z",
+     "turns": 9,
+     "cost": 0.1252
+    }
+   ],
+   "orchestratorCost": 2.188,
+   "helperEntries": 1
+  },
+  {
+   "id": "D3",
+   "title": "Azure Functions host (build only, never deployed)",
+   "outcome": "done",
+   "startedAt": "2026-11-30T18:44:43Z",
+   "closedAt": "2026-11-30T19:12:03.110Z",
+   "waits": [
+    {
+     "start": "2026-11-30T18:47:20.301Z",
+     "end": "2026-11-30T18:49:58.388Z",
+     "what": "plan"
+    },
+    {
+     "start": "2026-11-30T19:01:37.597Z",
+     "end": "2026-11-30T19:02:26.361Z",
+     "what": "review"
+    },
+    {
+     "start": "2026-11-30T19:11:34.703Z",
+     "end": "2026-11-30T19:12:03.110Z",
+     "what": "merge"
+    }
+   ],
+   "sessions": [
+    {
+     "agent": "planner",
+     "task": null,
+     "model": "opus",
+     "start": "2026-11-30T18:45:02.1910000+00:00",
+     "end": "2026-11-30T18:47:04.391Z",
+     "turns": 7,
+     "cost": 0.5684
+    },
+    {
+     "agent": "spec-writer",
+     "task": null,
+     "model": "sonnet",
+     "start": "2026-11-30T18:50:11.6940000+00:00",
+     "end": "2026-11-30T18:50:56.094Z",
+     "turns": 7,
+     "cost": 0.1583
+    },
+    {
+     "agent": "implementer",
+     "task": null,
+     "model": "haiku",
+     "start": "2026-11-30T18:51:17.7450000+00:00",
+     "end": "2026-11-30T18:52:42.745Z",
+     "turns": 15,
+     "cost": 0.0177
+    },
+    {
+     "agent": "implementer",
+     "task": null,
+     "model": "haiku",
+     "start": "2026-11-30T18:53:12.3370000+00:00",
+     "end": "2026-11-30T18:55:54.537Z",
+     "turns": 15,
+     "cost": 0.029
+    },
+    {
+     "agent": "reviewer",
+     "task": null,
+     "model": "opus",
+     "start": "2026-11-30T18:56:57.7320000+00:00",
+     "end": "2026-11-30T18:59:22.032Z",
+     "turns": 10,
+     "cost": 0.5663
+    },
+    {
+     "agent": "reviewer",
+     "task": null,
+     "model": "opus",
+     "start": "2026-11-30T18:56:48.0410000+00:00",
+     "end": "2026-11-30T19:00:27.141Z",
+     "turns": 18,
+     "cost": 0.7629
+    },
+    {
+     "agent": "reviewer",
+     "task": null,
+     "model": "opus",
+     "start": "2026-11-30T18:56:48.0530000+00:00",
+     "end": "2026-11-30T19:01:12.653Z",
+     "turns": 17,
+     "cost": 0.8628
+    },
+    {
+     "agent": "implementer",
+     "task": "fix or recheck",
+     "model": "haiku",
+     "start": null,
+     "end": "2026-11-30T19:02:59.264Z",
+     "turns": 8,
+     "cost": 0.0131
+    },
+    {
+     "agent": "implementer",
+     "task": "fix or recheck",
+     "model": "haiku",
+     "start": null,
+     "end": "2026-11-30T19:03:57.274Z",
+     "turns": 18,
+     "cost": 0.0303
+    },
+    {
+     "agent": "reviewer",
+     "task": null,
+     "model": "opus",
+     "start": "2026-11-30T19:04:28.0840000+00:00",
+     "end": "2026-11-30T19:07:05.484Z",
+     "turns": 15,
+     "cost": 0.5349
+    },
+    {
+     "agent": "implementer",
+     "task": "fix or recheck",
+     "model": "haiku",
+     "start": null,
+     "end": "2026-11-30T19:08:15.015Z",
+     "turns": 8,
+     "cost": 0.0115
+    },
+    {
+     "agent": "reviewer",
+     "task": null,
+     "model": "opus",
+     "start": "2026-11-30T19:08:41.6180000+00:00",
+     "end": "2026-11-30T19:09:35.118Z",
+     "turns": 8,
+     "cost": 0.1908
+    },
+    {
+     "agent": "ac-validator",
+     "task": null,
+     "model": "sonnet",
+     "start": "2026-11-30T19:09:54.7630000+00:00",
+     "end": "2026-11-30T19:10:51.463Z",
+     "turns": 5,
+     "cost": 0.1073
+    }
+   ],
+   "orchestratorCost": 5.8376,
+   "helperEntries": 0
+  },
+  {
+   "id": "D4",
+   "title": "Stale device badge",
+   "outcome": "done",
+   "startedAt": "2026-11-30T18:44:43Z",
+   "closedAt": "2026-11-30T18:58:11.769Z",
+   "waits": [
+    {
+     "start": "2026-11-30T18:47:20.301Z",
+     "end": "2026-11-30T18:49:58.388Z",
+     "what": "plan"
+    },
+    {
+     "start": "2026-11-30T18:57:03.680Z",
+     "end": "2026-11-30T18:58:11.769Z",
+     "what": "merge"
+    }
+   ],
+   "sessions": [
+    {
+     "agent": "planner",
+     "task": null,
+     "model": "opus",
+     "start": "2026-11-30T18:45:02.2030000+00:00",
+     "end": "2026-11-30T18:45:50.503Z",
+     "turns": 6,
+     "cost": 0.2689
+    },
+    {
+     "agent": "spec-writer",
+     "task": null,
+     "model": "sonnet",
+     "start": "2026-11-30T18:50:11.7110000+00:00",
+     "end": "2026-11-30T18:50:27.811Z",
+     "turns": 3,
+     "cost": 0.0689
+    },
+    {
+     "agent": "implementer",
+     "task": null,
+     "model": "haiku",
+     "start": "2026-11-30T18:50:42.6590000+00:00",
+     "end": "2026-11-30T18:51:26.859Z",
+     "turns": 8,
+     "cost": 0.0103
+    },
+    {
+     "agent": "reviewer",
+     "task": null,
+     "model": "opus",
+     "start": "2026-11-30T18:52:19.0280000+00:00",
+     "end": "2026-11-30T18:53:30.928Z",
+     "turns": 6,
+     "cost": 0.2846
+    },
+    {
+     "agent": "implementer",
+     "task": "fix or recheck",
+     "model": "haiku",
+     "start": null,
+     "end": "2026-11-30T18:54:02.693Z",
+     "turns": 4,
+     "cost": 0.0034
+    },
+    {
+     "agent": "implementer",
+     "task": "fix or recheck",
+     "model": "haiku",
+     "start": null,
+     "end": "2026-11-30T18:54:32.105Z",
+     "turns": 2,
+     "cost": 0.0014
+    },
+    {
+     "agent": "reviewer",
+     "task": null,
+     "model": "opus",
+     "start": "2026-11-30T18:54:53.2620000+00:00",
+     "end": "2026-11-30T18:55:33.162Z",
+     "turns": 4,
+     "cost": 0.1537
+    },
+    {
+     "agent": "ac-validator",
+     "task": null,
+     "model": "sonnet",
+     "start": "2026-11-30T18:55:58.1850000+00:00",
+     "end": "2026-11-30T18:56:41.685Z",
+     "turns": 6,
+     "cost": 0.1076
+    }
+   ],
+   "orchestratorCost": 2.188,
+   "helperEntries": 1
+  },
+  {
+   "id": "D6",
+   "title": "HTTP input hardening",
+   "outcome": "done",
+   "startedAt": "2026-11-30T19:15:01Z",
+   "closedAt": "2026-11-30T19:40:00.504Z",
+   "waits": [
+    {
+     "start": "2026-11-30T19:17:27.350Z",
+     "end": "2026-11-30T19:18:54.682Z",
+     "what": "plan"
+    },
+    {
+     "start": "2026-11-30T19:37:55.930Z",
+     "end": "2026-11-30T19:40:00.504Z",
+     "what": "merge"
+    }
+   ],
+   "sessions": [
+    {
+     "agent": "planner",
+     "task": null,
+     "model": "opus",
+     "start": "2026-11-30T19:15:08.7500000+00:00",
+     "end": "2026-11-30T19:17:21.250Z",
+     "turns": 13,
+     "cost": 0.6626
+    },
+    {
+     "agent": "spec-writer",
+     "task": null,
+     "model": "sonnet",
+     "start": "2026-11-30T19:18:54.7210000+00:00",
+     "end": "2026-11-30T19:19:32.121Z",
+     "turns": 4,
+     "cost": 0.1388
+    },
+    {
+     "agent": "implementer",
+     "task": null,
+     "model": "haiku",
+     "start": "2026-11-30T19:19:45.9080000+00:00",
+     "end": "2026-11-30T19:20:55.108Z",
+     "turns": 11,
+     "cost": 0.0153
+    },
+    {
+     "agent": "implementer",
+     "task": null,
+     "model": "haiku",
+     "start": "2026-11-30T19:22:45.6640000+00:00",
+     "end": "2026-11-30T19:23:25.764Z",
+     "turns": 6,
+     "cost": 0.0095
+    },
+    {
+     "agent": "implementer",
+     "task": null,
+     "model": "haiku",
+     "start": "2026-11-30T19:22:45.6470000+00:00",
+     "end": "2026-11-30T19:23:51.647Z",
+     "turns": 9,
+     "cost": 0.0145
+    },
+    {
+     "agent": "reviewer",
+     "task": null,
+     "model": "opus",
+     "start": "2026-11-30T19:24:24.8310000+00:00",
+     "end": "2026-11-30T19:28:02.431Z",
+     "turns": 12,
+     "cost": 0.8348
+    },
+    {
+     "agent": "reviewer",
+     "task": null,
+     "model": "opus",
+     "start": "2026-11-30T19:24:24.8160000+00:00",
+     "end": "2026-11-30T19:28:06.016Z",
+     "turns": 14,
+     "cost": 0.7896
+    },
+    {
+     "agent": "reviewer",
+     "task": "fix or recheck",
+     "model": "opus",
+     "start": null,
+     "end": "2026-11-30T19:29:54.061Z",
+     "turns": 1,
+     "cost": 0.0248
+    },
+    {
+     "agent": "implementer",
+     "task": "fix or recheck",
+     "model": "haiku",
+     "start": "2026-11-30T19:28:53.7380000+00:00",
+     "end": "2026-11-30T19:30:11.738Z",
+     "turns": 9,
+     "cost": 0.0201
+    },
+    {
+     "agent": "implementer",
+     "task": "fix or recheck",
+     "model": "haiku",
+     "start": "2026-11-30T19:28:53.8260000+00:00",
+     "end": "2026-11-30T19:30:35.726Z",
+     "turns": 14,
+     "cost": 0.0177
+    },
+    {
+     "agent": "implementer",
+     "task": "fix or recheck",
+     "model": "haiku",
+     "start": "2026-11-30T19:30:36.5480000+00:00",
+     "end": "2026-11-30T19:31:32.048Z",
+     "turns": 5,
+     "cost": 0.0114
+    },
+    {
+     "agent": "implementer",
+     "task": "fix or recheck",
+     "model": "haiku",
+     "start": "2026-11-30T19:31:41.7450000+00:00",
+     "end": "2026-11-30T19:32:07.545Z",
+     "turns": 5,
+     "cost": 0.0048
+    },
+    {
+     "agent": "implementer",
+     "task": "fix or recheck",
+     "model": "haiku",
+     "start": "2026-11-30T19:31:41.8300000+00:00",
+     "end": "2026-11-30T19:32:36.630Z",
+     "turns": 7,
+     "cost": 0.0102
+    },
+    {
+     "agent": "reviewer",
+     "task": null,
+     "model": "opus",
+     "start": "2026-11-30T19:33:04.1510000+00:00",
+     "end": "2026-11-30T19:36:39.551Z",
+     "turns": 15,
+     "cost": 0.7819
+    },
+    {
+     "agent": "ac-validator",
+     "task": null,
+     "model": "sonnet",
+     "start": "2026-11-30T19:36:52.9270000+00:00",
+     "end": "2026-11-30T19:37:50.027Z",
+     "turns": 6,
+     "cost": 0.1307
+    }
+   ],
+   "orchestratorCost": 7.677,
+   "helperEntries": 11
+  }
+ ]
+}

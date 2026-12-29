@@ -56,15 +56,22 @@ const base = (w) => w.replace(/\\/g, '/').split('/').at(-1).toLowerCase().replac
 export function readPolicy(root = ROOT) {
   const areas = JSON.parse(fs.readFileSync(path.join(root, '.claude/protected.json'), 'utf8'))
   const { phase } = JSON.parse(fs.readFileSync(path.join(root, 'gates.json'), 'utf8'))
-  return { areas, phase }
+  const roles = JSON.parse(fs.readFileSync(path.join(root, '.claude/roles.json'), 'utf8'))
+  return { areas, phase, roles, runActive: fs.existsSync(path.join(root, 'runs/.active')) }
 }
 
-/** Returns the protected area a path falls in, or null. Case-insensitive because Windows is. */
-export function protectedArea(file, { root = ROOT, cwd = root, policy, unlocked = '' }) {
+/** Path inside the repo, in lower case because Windows ignores case. Starts with ../ when it is outside. */
+function relative(file, { root, cwd }) {
   // A Git Bash path on Windows looks like /c/Users/...
   const native = (p) => process.platform === 'win32' ? p.replace(/^\/([a-zA-Z])\//, '$1:/') : p.replace(/\\/g, '/')
-  const rel = path.relative(root, path.resolve(native(cwd), native(file))).replace(/\\/g, '/').toLowerCase()
-  if (rel.startsWith('../')) return null
+  return path.relative(root, path.resolve(native(cwd), native(file))).replace(/\\/g, '/').toLowerCase()
+}
+const outside = (rel) => rel === '..' || rel.startsWith('../') || path.isAbsolute(rel) || /^[a-z]:/.test(rel)
+
+/** Returns the protected area a path falls in, or null. */
+export function protectedArea(file, { root = ROOT, cwd = root, policy, unlocked = '' }) {
+  const rel = relative(file, { root, cwd })
+  if (outside(rel)) return null
   const open = unlocked.split(',').map((s) => s.trim())
   for (const [name, area] of Object.entries(policy.areas)) {
     if (policy.phase < area.fromPhase || open.includes(name)) continue
@@ -74,6 +81,17 @@ export function protectedArea(file, { root = ROOT, cwd = root, policy, unlocked 
     })) return { name, why: area.why }
   }
   return null
+}
+
+/** Returns why this agent may not write this path, or null. The main session has a role only while a run is active. */
+function roleProblem(file, { root, cwd, policy, agent }) {
+  const name = agent && policy.roles?.[agent] ? agent : policy.runActive ? 'orchestrator' : null
+  const role = name && policy.roles?.[name]
+  if (!role) return null
+  const rel = relative(file, { root, cwd })
+  if (outside(rel)) return null
+  const hit = (list) => (list ?? []).some((p) => new RegExp(p).test(rel) || new RegExp(p).test(rel + '/'))
+  return hit(role.write) && !hit(role.deny) ? null : `The ${name} may not write ${rel || 'the repo folder'}. ${role.why}`
 }
 
 function checkCommand(words, ctx, depth = 0) {
@@ -119,13 +137,15 @@ function checkCommand(words, ctx, depth = 0) {
   for (const t of targets) {
     const p = protectedArea(t, ctx)
     if (p) return `${t} is protected (${p.name}). ${p.why}`
+    const r = roleProblem(t, ctx)
+    if (r) return r
   }
   return null
 }
 
 /** Returns a reason to block, or null. */
 export function decide(event, { root = ROOT, policy = readPolicy(root), unlocked = '' } = {}) {
-  const ctx = { root, cwd: event.cwd || root, policy, unlocked }
+  const ctx = { root, cwd: event.cwd || root, policy, unlocked, agent: event.agent_type }
   const input = event.tool_input
   if (!input || !event.tool_name) throw new Error('unexpected hook payload')
   if (/^(Bash|PowerShell)$/.test(event.tool_name)) {
@@ -141,7 +161,7 @@ export function decide(event, { root = ROOT, policy = readPolicy(root), unlocked
   if (typeof file !== 'string') throw new Error('no file path in payload')
   if (/(^|[\\/])\.env(\.|$)/.test(file)) return '.env files are off limits.'
   const p = protectedArea(file, ctx)
-  return p ? `${file} is protected (${p.name}). ${p.why} Propose the change to the human instead.` : null
+  return p ? `${file} is protected (${p.name}). ${p.why} Propose the change to the human instead.` : roleProblem(file, ctx)
 }
 
 // Compare names, not full paths: C: and c: differ as text, and a mismatch would switch the guard off.
