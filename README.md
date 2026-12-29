@@ -22,7 +22,7 @@ I built the legacy app for this demo. It isn't a production system.
 ## Run the demo
 ```sh
 docker compose up --build -d     # then open http://localhost:5173
-docker compose down              # stop and forget the data
+docker compose down -v           # stop and forget the data
 ```
 The legacy app answers on <http://localhost:7001/api/devices>.
 

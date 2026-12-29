@@ -6,6 +6,6 @@ Findings are the sum of what every review reported, so one that survives two rev
 
 | Run | Outcome | Main session | Subagents | Minutes | Failed gate runs | Reviews | Found: blocker / major / minor |
 |---|---|---|---|---|---|---|---|
-| none closed yet | | | | | | | |
+| M2b-review-fixes | done | $0.72 | $1.02 | 49 | 0 of 2 | 1 | 0 / 0 / 5 |
 
-**Total, complete runs only (0 of 0):** $0.00
+**Total, complete runs only (1 of 1):** $1.75

@@ -4,13 +4,17 @@ import com.example.gps.domain.Device;
 import com.example.gps.domain.Position;
 import com.example.gps.service.ServiceException.Kind;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.Date;
 import java.util.HashSet;
-import java.util.LinkedHashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
+import java.util.SortedSet;
+import java.util.TreeSet;
 import javax.ejb.EJB;
 import javax.ejb.Stateless;
 import javax.ejb.TransactionAttribute;
@@ -38,25 +42,33 @@ public class PositionService {
      */
     public List<ServiceException> ingest(List<PositionReport> reports) {
         Date now = new Date();
-        List<ServiceException> results = new ArrayList<ServiceException>(reports.size());
-        Set<Device> touched = new LinkedHashSet<Device>();
-        for (PositionReport report : reports) {
-            try {
-                validate(report, now);
-                Device device = find(report.getDeviceId());
-                Date recordedAt = report.getRecordedAt() == null ? now : report.getRecordedAt();
-                em.persist(new Position(device, report.getLat(), report.getLng(),
-                    report.getSpeedKmh(), report.getHeading(), recordedAt, now));
-                touched.add(device);
-                results.add(null);
-            } catch (ServiceException e) {
-                results.add(e);
+        ServiceException[] results = new ServiceException[reports.size()];
+        SortedSet<String> ids = new TreeSet<String>();
+        for (int i = 0; i < results.length; i++) {
+            results[i] = check(reports.get(i), now);
+            if (results[i] == null) {
+                ids.add(reports.get(i).getDeviceId());
             }
         }
-        for (Device device : touched) {
+        Map<String, Device> locked = lockInOrder(ids);
+        for (int i = 0; i < results.length; i++) {
+            if (results[i] != null) {
+                continue;
+            }
+            PositionReport report = reports.get(i);
+            Device device = locked.get(report.getDeviceId());
+            if (device == null) {
+                results[i] = ServiceException.deviceNotFound(report.getDeviceId());
+                continue;
+            }
+            Date recordedAt = report.getRecordedAt() == null ? now : report.getRecordedAt();
+            em.persist(new Position(device, report.getLat(), report.getLng(),
+                report.getSpeedKmh(), report.getHeading(), recordedAt, now));
+        }
+        for (Device device : locked.values()) {
             trimHistory(device);
         }
-        return results;
+        return Arrays.asList(results);
     }
 
     /** The newest position of each device by recorded time, sorted by device name. */
@@ -90,16 +102,27 @@ public class PositionService {
             .getResultList();
     }
 
-    /** Takes a shared lock, so the device cannot be deleted while its positions are being stored. */
-    private Device find(String deviceId) throws ServiceException {
-        List<Device> found = em.createNamedQuery("Device.byId", Device.class)
-            .setParameter("id", deviceId)
-            .setLockMode(LockModeType.PESSIMISTIC_READ)
-            .getResultList();
-        if (found.isEmpty()) {
-            throw ServiceException.deviceNotFound(deviceId);
+    /** Unknown ids are left out. The set is sorted, so two batches that share devices always lock them in the same order. */
+    private Map<String, Device> lockInOrder(SortedSet<String> ids) {
+        Map<String, Device> locked = new LinkedHashMap<String, Device>();
+        for (String id : ids) {
+            for (Device device : em.createNamedQuery("Device.byId", Device.class)
+                .setParameter("id", id)
+                .setLockMode(LockModeType.PESSIMISTIC_WRITE)
+                .getResultList()) {
+                locked.put(id, device);
+            }
         }
-        return found.get(0);
+        return locked;
+    }
+
+    private static ServiceException check(PositionReport report, Date now) {
+        try {
+            validate(report, now);
+            return null;
+        } catch (ServiceException e) {
+            return e;
+        }
     }
 
     private void trimHistory(Device device) {
