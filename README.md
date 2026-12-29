@@ -11,12 +11,14 @@ I built the legacy app for this demo. It isn't a production system.
 | Question | File |
 |---|---|
 | What rules can't be broken, and what enforces them? | [`docs/constitution.md`](docs/constitution.md) |
-| How does the agent work? | [`SKILL.md`](.claude/skills/marcelo-java-delivery/SKILL.md), [`reviewer.md`](.claude/agents/reviewer.md) |
+| How do the agents work together? | [`SKILL.md`](.claude/skills/marcelo-java-delivery/SKILL.md) |
 | What stops it from doing damage? | [`guard.mjs`](.claude/hooks/guard.mjs) and [its tests](tests/harness/guard.test.mjs) |
 | How is "done" decided? | [`gates.json`](gates.json), [`gates.mjs`](scripts/gates.mjs) |
-| Why is it simpler than the .NET version? | [`docs/harness.md`](docs/harness.md) |
+| How did the workflow change, and why? | [`docs/harness.md`](docs/harness.md) |
 | How do you know both apps behave the same? | [`docs/parity.md`](docs/parity.md), [`docs/parity-proof.md`](docs/parity-proof.md) |
-| What did it cost? | [`docs/metrics.md`](docs/metrics.md) |
+| **Who are the agents, and what did each one do, for how long and for how much?** | [`docs/dashboard.html`](docs/dashboard.html), [`.claude/agents`](.claude/agents) |
+| What may each agent change? | [`.claude/roles.json`](.claude/roles.json) |
+| What did each run cost? | [`docs/metrics.md`](docs/metrics.md) |
 | How are the apps built? | [`docs/architecture.md`](docs/architecture.md) |
 
 ## Run the demo

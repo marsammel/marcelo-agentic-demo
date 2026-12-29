@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agent activity</title>
+<style>
+:root { color-scheme: light; --page: #f6f6f5; --surface: #fff; --text: #191919; --muted: #666; --line: #e4e4e2; --opus: #257de0; --sonnet: #f47230; --haiku: #00b894; --other: #9a9a98; --wait: #d9d9d6; --accent: #257de0 }
+@media (prefers-color-scheme: dark) { :root { color-scheme: dark; --page: #111; --surface: #191919; --text: #efefef; --muted: #9c9c9c; --line: #303030; --opus: #338ced; --sonnet: #e76624; --haiku: #00a888; --other: #777; --wait: #3d3d3d; --accent: #338ced } }
+* { box-sizing: border-box }
+body { margin: 0; background: var(--page); color: var(--text); font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif }
+main { max-width: 1160px; margin: 0 auto; padding: 32px 20px 64px }
+h1 { font-size: 26px; margin: 0 } h2 { font-size: 17px; margin: 0 0 2px } p { margin: 0 } .muted { color: var(--muted) }
+.filters { display: flex; flex-wrap: wrap; gap: 12px; margin: 20px 0 }
+label { font-size: 13px; color: var(--muted); display: grid; gap: 4px }
+select { font: inherit; color: var(--text); background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 7px 10px; max-width: 90vw }
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px }
+.tile, section { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px }
+.tile b { display: block; font-size: 26px; font-weight: 600; line-height: 1.25 } .tile span { font-size: 13px; color: var(--muted) }
+section { margin-top: 16px; padding: 18px 20px }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 13px; color: var(--muted); margin: 10px 0 }
+.legend i { width: 10px; height: 10px; border-radius: 3px; display: inline-block; margin-right: 6px }
+.scroll { overflow-x: auto }
+.gantt { min-width: 640px }
+.lane { display: grid; grid-template-columns: 118px 1fr; border-top: 1px solid var(--line) }
+.lane > span { font-size: 13px; padding: 7px 8px 7px 0 }
+.track { position: relative; background: repeating-linear-gradient(to right, var(--line) 0 1px, transparent 1px var(--tick)) }
+.bar { position: absolute; height: 16px; border-radius: 4px; border: 0; padding: 0; min-width: 4px; box-shadow: 0 0 0 1px var(--surface) }
+.axis { position: relative; height: 22px; font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums } .axis span { position: absolute; transform: translateX(-50%); white-space: nowrap } .axis span:first-child { transform: none }
+.hbar { display: grid; grid-template-columns: 118px 1fr; align-items: center; font-size: 13px; margin: 8px 0; border: 0; background: none; color: inherit; width: 100%; text-align: left; padding: 0; font-family: inherit }
+.hbar div { display: flex; align-items: center; gap: 8px } .hbar i { height: 16px; border-radius: 0 4px 4px 0; background: var(--accent); min-width: 2px }
+.two { display: grid; grid-template-columns: repeat(auto-fit, minmax(330px, 1fr)); gap: 16px } .two section { min-width: 0 }
+table { border-collapse: collapse; width: 100%; font-size: 13px; margin-top: 10px } th { text-align: left; font-weight: 500; color: var(--muted) }
+th, td { padding: 6px 12px 6px 0; border-bottom: 1px solid var(--line); vertical-align: top } .n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap }
+summary { cursor: pointer; font-size: 13px; color: var(--muted); margin-top: 12px }
+#tip { position: fixed; z-index: 9; pointer-events: none; background: var(--text); color: var(--page); border-radius: 6px; padding: 8px 10px; font-size: 13px; white-space: pre-line; max-width: 300px }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px }
+</style>
+</head>
+<body>
+<main>
+  <h1>Agent activity</h1>
+  <p class="muted">Measured from Claude Code's own transcripts, one bar per agent session. Cost is at API list prices, not a bill.</p>
+  <div class="filters">
+    <label>Workflow<select id="generation"></select></label>
+    <label>Run<select id="run"></select></label>
+  </div>
+  <div class="tiles" id="tiles"></div>
+  <section>
+    <h2 id="timelineTitle"></h2><p class="muted" id="timelineNote"></p>
+    <div class="legend" id="legend"></div>
+    <div class="scroll"><div class="gantt" id="gantt"></div></div>
+    <details><summary>All sessions as a table</summary><div class="scroll"><table id="sessions"></table></div></details>
+  </section>
+  <div class="two">
+    <section><h2>Working time by agent</h2><p class="muted" id="timeNote"></p><div id="time"></div></section>
+    <section><h2>Cost by agent</h2><p class="muted" id="costNote"></p><div id="cost"></div></section>
+  </div>
+  <section>
+    <h2>Three versions of the workflow</h2>
+    <p class="muted">The tasks were different, so this shows how each version works. It isn't a race.</p>
+    <div class="scroll"><table id="generations"></table></div>
+    <div class="scroll"><table id="runs"></table></div>
+  </section>
+</main>
+<div id="tip" hidden></div>
+<script>
+const DATA = /*DATA*/null
+const $ = (id) => document.getElementById(id)
+const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e }
+const ms = (s) => s.start ? Date.parse(s.end) - Date.parse(s.start) : 0 // an old log may not say when an agent was continued
+const sum = (a, f) => a.reduce((n, x) => n + f(x), 0)
+const dur = (t) => { const s = Math.round(t / 1000); return s < 60 ? `${s} s` : s < 3600 ? `${Math.floor(s / 60)} min ${s % 60 ? s % 60 + ' s' : ''}`.trim() : `${Math.floor(s / 3600)} h ${Math.round(s % 3600 / 60)} min` }
+const short = (t) => t < 60000 ? `${Math.round(t / 1000)} s` : t < 3600000 ? `${Math.round(t / 60000)} min` : `${(t / 3600000).toFixed(1)} h`
+const usd = (n) => n === null ? 'unknown' : '$' + n.toFixed(2)
+const ORDER = ['orchestrator', 'scout', 'planner', 'architect', 'spec-writer', 'test-writer', 'implementer', 'reviewer', 'ac-validator']
+const byOrder = (a, b) => (ORDER.indexOf(a) + 1 || 99) - (ORDER.indexOf(b) + 1 || 99)
+const MODELS = { opus: 'Opus', sonnet: 'Sonnet', haiku: 'Haiku' }
+const color = (m) => `var(--${MODELS[m] ? m : 'other'})`
+/** Agents that do the work. The orchestrator is shown apart, because its time includes waiting for the others. */
+const workers = (r) => r.sessions.filter((s) => s.agent !== 'orchestrator')
+function mostAtOnce(sessions) {
+  const events = sessions.filter((s) => s.start).flatMap((s) => [[Date.parse(s.start), 1], [Date.parse(s.end), -1]]).sort((a, b) => a[0] - b[0] || a[1] - b[1])
+  let now = 0, max = 0; for (const [, d] of events) max = Math.max(max, now += d); return max
+}
+function tip(node, text) {
+  const show = (x, y) => { const t = $('tip'); t.textContent = text; t.hidden = false; const b = t.getBoundingClientRect(); t.style.left = Math.max(8, Math.min(x + 12, innerWidth - b.width - 8)) + 'px'; t.style.top = (y + b.height + 20 > innerHeight ? y - b.height - 10 : y + 16) + 'px' }
+  node.onmousemove = (e) => show(e.clientX, e.clientY); node.onmouseleave = node.onblur = () => { $('tip').hidden = true }
+  node.onfocus = () => { const b = node.getBoundingClientRect(); show(b.left, b.bottom) }
+  node.setAttribute('aria-label', text.replaceAll('\n', ', ')); return node
+}
+function table(node, head, rows) {
+  const cell = (tag, c, i) => el(tag, { className: head[i][1] ? 'n' : '', textContent: c })
+  node.replaceChildren(el('thead', {}, el('tr', {}, ...head.map((h, i) => cell('th', h[0], i)))), el('tbody', {}, ...rows.map((r) => el('tr', {}, ...r.map((c, i) => cell('td', c, i))))))
+}
+function bars(node, rows, format) {
+  const max = Math.max(...rows.map((r) => r.value), 1e-9)
+  node.replaceChildren(...rows.map((r) => tip(el('button', { className: 'hbar', type: 'button' }, el('span', { textContent: r.name }), el('div', {}, el('i', { style: `width:${r.value / max * 72}%` }), el('span', { textContent: format(r.value) }))), r.detail)))
+}
+function timeline(run) {
+  $('timelineTitle').textContent = `${run.id}: ${run.title}`
+  $('timelineNote').textContent = run.note
+  const timed = run.sessions.filter((s) => s.start), untimed = run.sessions.length - timed.length, all = [...timed, ...run.waits]
+  if (untimed) $('timelineNote').textContent += ` ${untimed} continued session${untimed > 1 ? 's are' : ' is'} only in the table, because the log has no start time.`
+  if (!run.sessions.length) { $('gantt').replaceChildren(); $('legend').replaceChildren(); table($('sessions'), [['No sessions recorded']], []); return }
+  const from = Math.min(...all.map((s) => Date.parse(s.start))), to = Math.max(...all.map((s) => Date.parse(s.end))), span = to - from
+  const step = [1, 2, 5, 10, 15, 30, 60, 120, 240, 480, 1440].map((m) => m * 60000).find((m) => span / m <= 8) ?? span / 6
+  const place = (s) => `left:${(Date.parse(s.start) - from) / span * 100}%;width:calc(${ms(s) / span * 100}% - 2px);`
+  const lanes = [...new Set(timed.map((s) => s.agent))].sort(byOrder).map((a) => [a, timed.filter((s) => s.agent === a)])
+  if (run.waits.length) lanes.push(['human decides', run.waits])
+  $('gantt').style.setProperty('--tick', step / span * 100 + '%')
+  const rows = lanes.map(([name, items]) => {
+    const ends = [] // sessions that overlap go on separate lines
+    const nodes = [...items].sort((a, b) => a.start.localeCompare(b.start)).map((s) => {
+      let line = ends.findIndex((e) => e <= Date.parse(s.start)); if (line < 0) line = ends.length
+      ends[line] = Date.parse(s.end)
+      const text = s.what ? `Waiting for the human: ${s.what}\n${dur(ms(s))}` : `${s.agent}${s.task ? `: ${s.task}` : ''}\n${MODELS[s.model] ?? s.model}, ${dur(ms(s))}\n${s.turns} turns${s.tools === null ? '' : `, ${s.tools} tool calls`}\n${usd(s.cost)}`
+      return tip(el('button', { className: 'bar', type: 'button', style: `${place(s)}top:${7 + line * 20}px;background:${s.what ? 'var(--wait)' : color(s.model)}` }), text)
+    })
+    return el('div', { className: 'lane' }, el('span', { textContent: name }), el('div', { className: 'track', style: `height:${ends.length * 20 + 10}px` }, ...nodes))
+  })
+  const ticks = Array.from({ length: Math.floor(span / step) + 1 }, (_, i) => el('span', { textContent: i ? short(i * step) : 'start', style: `left:${i * step / span * 100}%` }))
+  $('gantt').replaceChildren(el('div', { className: 'lane', style: 'border:0' }, el('span'), el('div', { className: 'axis' }, ...ticks)), ...rows)
+  const used = Object.keys(MODELS).filter((m) => run.sessions.some((s) => s.model === m))
+  $('legend').replaceChildren(...used.map((m) => el('span', {}, el('i', { style: `background:${color(m)}` }), MODELS[m])), ...(run.waits.length ? [el('span', {}, el('i', { style: 'background:var(--wait)' }), 'Waiting for the human')] : []))
+  table($('sessions'), [['Agent'], ['Task'], ['Model'], ['Started after', 1], ['Time', 1], ['Turns', 1], ['Tool calls', 1], ['Cost', 1]],
+    [...run.sessions].sort((a, b) => a.end.localeCompare(b.end)).map((s) => [s.agent, s.task ?? '', MODELS[s.model] ?? s.model, s.start ? dur(Date.parse(s.start) - from) : 'not recorded', s.start ? dur(ms(s)) : 'not recorded', s.turns, s.tools ?? 'not recorded', usd(s.cost)]))
+}
+function render() {
+  const g = $('generation').value, inGen = DATA.runs.filter((r) => !g || r.generation === g)
+  const run = inGen.find((r) => r.id === $('run').value), shown = run ? [run] : inGen
+  const work = shown.flatMap(workers), known = shown.filter((r) => r.cost !== null), wait = sum(shown.flatMap((r) => r.waits), ms), judged = shown.filter((r) => r.findings !== null)
+  const tiles = [
+    ['Agent sessions', work.length], ['Agent working time', short(sum(work, ms))], ['Most agents at once', Math.max(0, ...shown.map((r) => mostAtOnce(workers(r))))],
+    ['Waiting for the human', wait ? short(wait) : 'not recorded'], ['Cost at API prices', known.length ? usd(sum(known, (r) => r.cost)) : 'unknown'],
+    ['Serious findings caught in review', judged.length ? sum(judged, (r) => r.findings) : 'not recorded'],
+  ]
+  $('tiles').replaceChildren(...tiles.map(([k, v]) => el('div', { className: 'tile' }, el('b', { textContent: v, style: /^(not|unknown)/.test(v) ? 'font-size:17px;line-height:1.9;color:var(--muted)' : '' }), el('span', { textContent: k }))))
+  timeline(run ?? [...inGen].reverse().find((r) => r.sessions.length) ?? inGen.at(-1))
+  if (!run) $('timelineTitle').textContent += ' (latest run with sessions)'
+  const names = [...new Set(work.map((s) => s.agent))].sort(byOrder), of = (n) => work.filter((s) => s.agent === n)
+  const detail = (n) => { const s = of(n); return `${n}\n${s.length} session${s.length === 1 ? '' : 's'}, ${dur(sum(s, ms))}\n${sum(s, (x) => x.turns)} turns, ${usd(sum(s, (x) => x.cost ?? 0))}` }
+  $('timeNote').textContent = 'Sum of all sessions, so parallel work adds up. Without the orchestrator.'
+  bars($('time'), names.map((n) => ({ name: n, value: sum(of(n), ms), detail: detail(n) })), short)
+  const withSessions = known.filter((r) => r.sessions.length), coordination = sum(withSessions, (r) => r.coordination ?? 0)
+  $('costNote').textContent = 'Runs with sessions recorded.'
+  bars($('cost'), withSessions.length ? [{ name: 'orchestrator', value: coordination, detail: `orchestrator\n${usd(coordination)}` }, ...names.map((n) => ({ name: n, value: sum(of(n), (s) => s.cost ?? 0), detail: detail(n) }))] : [], usd)
+}
+function pickGeneration() {
+  const g = $('generation').value
+  $('run').replaceChildren(el('option', { value: '', textContent: 'All runs' }), ...DATA.runs.filter((r) => !g || r.generation === g).map((r) => el('option', { value: r.id, textContent: `${r.id}: ${r.title}` })))
+  render()
+}
+$('generation').append(el('option', { value: '', textContent: 'All versions' }), ...DATA.generations.filter((g) => DATA.runs.some((r) => r.generation === g)).map((g) => el('option', { value: g, textContent: g })))
+$('generation').onchange = pickGeneration; $('run').onchange = render
+table($('generations'), [['Version'], ['Runs', 1], ['Agent sessions', 1], ['Most at once', 1], ['Cost', 1], ['Orchestrator share', 1]], DATA.generations.map((g) => {
+  const rs = DATA.runs.filter((r) => r.generation === g), known = rs.filter((r) => r.cost !== null), c = sum(known, (r) => r.cost), s = rs.flatMap(workers)
+  return [g, rs.length, s.length || (rs.length ? 'not recorded' : '-'), rs.some((r) => r.sessions.length) ? Math.max(...rs.map((r) => mostAtOnce(workers(r)))) : '-', known.length ? usd(c) + (known.length < rs.length ? ` (${known.length} of ${rs.length} runs)` : '') : '-', known.length ? Math.round(sum(known, (r) => r.coordination ?? 0) / c * 100) + '%' : '-']
+}))
+table($('runs'), [['Run'], ['Outcome'], ['Start to end', 1], ['Agent sessions', 1], ['Cost', 1]], [...DATA.runs].reverse().map((r) => [`${r.id}: ${r.title}`, r.outcome, dur(Date.parse(r.end) - Date.parse(r.start)), workers(r).length || 'not recorded', usd(r.cost)]))
+pickGeneration()
+</script>
+</body>
+</html>

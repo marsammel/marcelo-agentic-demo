@@ -7,7 +7,7 @@ import path from 'node:path'
 import { ROOT, activeRun, readJson, walk, writeJson } from './lib.mjs'
 import * as checks from './checks.mjs'
 
-const CHECKS = { protected: checks.protectedFiles, 'disabled-tests': checks.disabledTests, evidence: checks.evidence }
+const CHECKS = { protected: checks.protectedFiles, 'disabled-tests': checks.disabledTests, evidence: checks.evidence, packages: checks.workPackages }
 const config = readJson(path.join(ROOT, 'gates.json'))
 
 // Delete old reports so stale results can never count as evidence.

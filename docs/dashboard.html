@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agent activity</title>
+<style>
+:root { color-scheme: light; --page: #f6f6f5; --surface: #fff; --text: #191919; --muted: #666; --line: #e4e4e2; --opus: #257de0; --sonnet: #f47230; --haiku: #00b894; --other: #9a9a98; --wait: #d9d9d6; --accent: #257de0 }
+@media (prefers-color-scheme: dark) { :root { color-scheme: dark; --page: #111; --surface: #191919; --text: #efefef; --muted: #9c9c9c; --line: #303030; --opus: #338ced; --sonnet: #e76624; --haiku: #00a888; --other: #777; --wait: #3d3d3d; --accent: #338ced } }
+* { box-sizing: border-box }
+body { margin: 0; background: var(--page); color: var(--text); font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif }
+main { max-width: 1160px; margin: 0 auto; padding: 32px 20px 64px }
+h1 { font-size: 26px; margin: 0 } h2 { font-size: 17px; margin: 0 0 2px } p { margin: 0 } .muted { color: var(--muted) }
+.filters { display: flex; flex-wrap: wrap; gap: 12px; margin: 20px 0 }
+label { font-size: 13px; color: var(--muted); display: grid; gap: 4px }
+select { font: inherit; color: var(--text); background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 7px 10px; max-width: 90vw }
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px }
+.tile, section { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px }
+.tile b { display: block; font-size: 26px; font-weight: 600; line-height: 1.25 } .tile span { font-size: 13px; color: var(--muted) }
+section { margin-top: 16px; padding: 18px 20px }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 13px; color: var(--muted); margin: 10px 0 }
+.legend i { width: 10px; height: 10px; border-radius: 3px; display: inline-block; margin-right: 6px }
+.scroll { overflow-x: auto }
+.gantt { min-width: 640px }
+.lane { display: grid; grid-template-columns: 118px 1fr; border-top: 1px solid var(--line) }
+.lane > span { font-size: 13px; padding: 7px 8px 7px 0 }
+.track { position: relative; background: repeating-linear-gradient(to right, var(--line) 0 1px, transparent 1px var(--tick)) }
+.bar { position: absolute; height: 16px; border-radius: 4px; border: 0; padding: 0; min-width: 4px; box-shadow: 0 0 0 1px var(--surface) }
+.axis { position: relative; height: 22px; font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums } .axis span { position: absolute; transform: translateX(-50%); white-space: nowrap } .axis span:first-child { transform: none }
+.hbar { display: grid; grid-template-columns: 118px 1fr; align-items: center; font-size: 13px; margin: 8px 0; border: 0; background: none; color: inherit; width: 100%; text-align: left; padding: 0; font-family: inherit }
+.hbar div { display: flex; align-items: center; gap: 8px } .hbar i { height: 16px; border-radius: 0 4px 4px 0; background: var(--accent); min-width: 2px }
+.two { display: grid; grid-template-columns: repeat(auto-fit, minmax(330px, 1fr)); gap: 16px } .two section { min-width: 0 }
+table { border-collapse: collapse; width: 100%; font-size: 13px; margin-top: 10px } th { text-align: left; font-weight: 500; color: var(--muted) }
+th, td { padding: 6px 12px 6px 0; border-bottom: 1px solid var(--line); vertical-align: top } .n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap }
+summary { cursor: pointer; font-size: 13px; color: var(--muted); margin-top: 12px }
+#tip { position: fixed; z-index: 9; pointer-events: none; background: var(--text); color: var(--page); border-radius: 6px; padding: 8px 10px; font-size: 13px; white-space: pre-line; max-width: 300px }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px }
+</style>
+</head>
+<body>
+<main>
+  <h1>Agent activity</h1>
+  <p class="muted">Measured from Claude Code's own transcripts, one bar per agent session. Cost is at API list prices, not a bill.</p>
+  <div class="filters">
+    <label>Workflow<select id="generation"></select></label>
+    <label>Run<select id="run"></select></label>
+  </div>
+  <div class="tiles" id="tiles"></div>
+  <section>
+    <h2 id="timelineTitle"></h2><p class="muted" id="timelineNote"></p>
+    <div class="legend" id="legend"></div>
+    <div class="scroll"><div class="gantt" id="gantt"></div></div>
+    <details><summary>All sessions as a table</summary><div class="scroll"><table id="sessions"></table></div></details>
+  </section>
+  <div class="two">
+    <section><h2>Working time by agent</h2><p class="muted" id="timeNote"></p><div id="time"></div></section>
+    <section><h2>Cost by agent</h2><p class="muted" id="costNote"></p><div id="cost"></div></section>
+  </div>
+  <section>
+    <h2>Three versions of the workflow</h2>
+    <p class="muted">The tasks were different, so this shows how each version works. It isn't a race.</p>
+    <div class="scroll"><table id="generations"></table></div>
+    <div class="scroll"><table id="runs"></table></div>
+  </section>
+</main>
+<div id="tip" hidden></div>
+<script>
+const DATA = {"runs":[{"id":"D1","title":"Selected device trail on the map","generation":"1. Five agents, .NET","outcome":"done","start":"2026-11-30T18:12:14Z","end":"2026-11-30T18:40:59Z","waits":[{"start":"2026-11-30T18:13:30Z","end":"2026-11-30T18:15:02Z","what":"plan"},{"start":"2026-11-30T18:41:06Z","end":"2026-11-30T18:41:28Z","what":"merge"}],"complete":false,"cost":null,"coordination":null,"note":"Agent sessions were not recorded for this run, so its cost and times are left out.","findings":null,"sessions":[]},{"id":"D2","title":"AWS Lambda host (build only, never deployed)","generation":"1. Five agents, .NET","outcome":"done","start":"2026-11-30T18:44:43Z","end":"2026-11-30T18:59:45.809Z","waits":[{"start":"2026-11-30T18:47:20.301Z","end":"2026-11-30T18:49:58.388Z","what":"plan"},{"start":"2026-11-30T18:58:43.920Z","end":"2026-11-30T18:59:45.809Z","what":"merge"}],"complete":true,"cost":3.1935000000000002,"coordination":2.188,"note":"This version recorded what the orchestrator cost, but not when it was working.","findings":null,"sessions":[{"agent":"planner","task":null,"model":"opus","start":"2026-11-30T18:45:02.1730000+00:00","end":"2026-11-30T18:46:19.873Z","turns":8,"cost":0.3804,"tools":null},{"agent":"spec-writer","task":null,"model":"sonnet","start":"2026-11-30T18:50:11.6720000+00:00","end":"2026-11-30T18:50:34.972Z","turns":3,"cost":0.1001,"tools":null},{"agent":"implementer","task":null,"model":"haiku","start":"2026-11-30T18:50:53.4230000+00:00","end":"2026-11-30T18:53:39.523Z","turns":20,"cost":0.0176,"tools":null},{"agent":"reviewer","task":null,"model":"opus","start":"2026-11-30T18:54:06.9390000+00:00","end":"2026-11-30T18:56:22.439Z","turns":10,"cost":0.3822,"tools":null},{"agent":"ac-validator","task":null,"model":"sonnet","start":"2026-11-30T18:56:48.0250000+00:00","end":"2026-11-30T18:57:52.725Z","turns":9,"cost":0.1252,"tools":null}]},{"id":"D3","title":"Azure Functions host (build only, never deployed)","generation":"1. Five agents, .NET","outcome":"done","start":"2026-11-30T18:44:43Z","end":"2026-11-30T19:12:03.110Z","waits":[{"start":"2026-11-30T18:47:20.301Z","end":"2026-11-30T18:49:58.388Z","what":"plan"},{"start":"2026-11-30T19:01:37.597Z","end":"2026-11-30T19:02:26.361Z","what":"review"},{"start":"2026-11-30T19:11:34.703Z","end":"2026-11-30T19:12:03.110Z","what":"merge"}],"complete":true,"cost":9.6909,"coordination":5.8376,"note":"This version recorded what the orchestrator cost, but not when it was working.","findings":null,"sessions":[{"agent":"planner","task":null,"model":"opus","start":"2026-11-30T18:45:02.1910000+00:00","end":"2026-11-30T18:47:04.391Z","turns":7,"cost":0.5684,"tools":null},{"agent":"spec-writer","task":null,"model":"sonnet","start":"2026-11-30T18:50:11.6940000+00:00","end":"2026-11-30T18:50:56.094Z","turns":7,"cost":0.1583,"tools":null},{"agent":"implementer","task":null,"model":"haiku","start":"2026-11-30T18:51:17.7450000+00:00","end":"2026-11-30T18:52:42.745Z","turns":15,"cost":0.0177,"tools":null},{"agent":"implementer","task":null,"model":"haiku","start":"2026-11-30T18:53:12.3370000+00:00","end":"2026-11-30T18:55:54.537Z","turns":15,"cost":0.029,"tools":null},{"agent":"reviewer","task":null,"model":"opus","start":"2026-11-30T18:56:57.7320000+00:00","end":"2026-11-30T18:59:22.032Z","turns":10,"cost":0.5663,"tools":null},{"agent":"reviewer","task":null,"model":"opus","start":"2026-11-30T18:56:48.0410000+00:00","end":"2026-11-30T19:00:27.141Z","turns":18,"cost":0.7629,"tools":null},{"agent":"reviewer","task":null,"model":"opus","start":"2026-11-30T18:56:48.0530000+00:00","end":"2026-11-30T19:01:12.653Z","turns":17,"cost":0.8628,"tools":null},{"agent":"implementer","task":"fix or recheck","model":"haiku","start":null,"end":"2026-11-30T19:02:59.264Z","turns":8,"cost":0.0131,"tools":null},{"agent":"implementer","task":"fix or recheck","model":"haiku","start":null,"end":"2026-11-30T19:03:57.274Z","turns":18,"cost":0.0303,"tools":null},{"agent":"reviewer","task":null,"model":"opus","start":"2026-11-30T19:04:28.0840000+00:00","end":"2026-11-30T19:07:05.484Z","turns":15,"cost":0.5349,"tools":null},{"agent":"implementer","task":"fix or recheck","model":"haiku","start":null,"end":"2026-11-30T19:08:15.015Z","turns":8,"cost":0.0115,"tools":null},{"agent":"reviewer","task":null,"model":"opus","start":"2026-11-30T19:08:41.6180000+00:00","end":"2026-11-30T19:09:35.118Z","turns":8,"cost":0.1908,"tools":null},{"agent":"ac-validator","task":null,"model":"sonnet","start":"2026-11-30T19:09:54.7630000+00:00","end":"2026-11-30T19:10:51.463Z","turns":5,"cost":0.1073,"tools":null}]},{"id":"D4","title":"Stale device badge","generation":"1. Five agents, .NET","outcome":"done","start":"2026-11-30T18:44:43Z","end":"2026-11-30T18:58:11.769Z","waits":[{"start":"2026-11-30T18:47:20.301Z","end":"2026-11-30T18:49:58.388Z","what":"plan"},{"start":"2026-11-30T18:57:03.680Z","end":"2026-11-30T18:58:11.769Z","what":"merge"}],"complete":true,"cost":3.0868,"coordination":2.188,"note":"This version recorded what the orchestrator cost, but not when it was working.","findings":null,"sessions":[{"agent":"planner","task":null,"model":"opus","start":"2026-11-30T18:45:02.2030000+00:00","end":"2026-11-30T18:45:50.503Z","turns":6,"cost":0.2689,"tools":null},{"agent":"spec-writer","task":null,"model":"sonnet","start":"2026-11-30T18:50:11.7110000+00:00","end":"2026-11-30T18:50:27.811Z","turns":3,"cost":0.0689,"tools":null},{"agent":"implementer","task":null,"model":"haiku","start":"2026-11-30T18:50:42.6590000+00:00","end":"2026-11-30T18:51:26.859Z","turns":8,"cost":0.0103,"tools":null},{"agent":"reviewer","task":null,"model":"opus","start":"2026-11-30T18:52:19.0280000+00:00","end":"2026-11-30T18:53:30.928Z","turns":6,"cost":0.2846,"tools":null},{"agent":"implementer","task":"fix or recheck","model":"haiku","start":null,"end":"2026-11-30T18:54:02.693Z","turns":4,"cost":0.0034,"tools":null},{"agent":"implementer","task":"fix or recheck","model":"haiku","start":null,"end":"2026-11-30T18:54:32.105Z","turns":2,"cost":0.0014,"tools":null},{"agent":"reviewer","task":null,"model":"opus","start":"2026-11-30T18:54:53.2620000+00:00","end":"2026-11-30T18:55:33.162Z","turns":4,"cost":0.1537,"tools":null},{"agent":"ac-validator","task":null,"model":"sonnet","start":"2026-11-30T18:55:58.1850000+00:00","end":"2026-11-30T18:56:41.685Z","turns":6,"cost":0.1076,"tools":null}]},{"id":"D6","title":"HTTP input hardening","generation":"1. Five agents, .NET","outcome":"done","start":"2026-11-30T19:15:01Z","end":"2026-11-30T19:40:00.504Z","waits":[{"start":"2026-11-30T19:17:27.350Z","end":"2026-11-30T19:18:54.682Z","what":"plan"},{"start":"2026-11-30T19:37:55.930Z","end":"2026-11-30T19:40:00.504Z","what":"merge"}],"complete":true,"cost":11.143699999999999,"coordination":7.677,"note":"This version recorded what the orchestrator cost, but not when it was working.","findings":null,"sessions":[{"agent":"planner","task":null,"model":"opus","start":"2026-11-30T19:15:08.7500000+00:00","end":"2026-11-30T19:17:21.250Z","turns":13,"cost":0.6626,"tools":null},{"agent":"spec-writer","task":null,"model":"sonnet","start":"2026-11-30T19:18:54.7210000+00:00","end":"2026-11-30T19:19:32.121Z","turns":4,"cost":0.1388,"tools":null},{"agent":"implementer","task":null,"model":"haiku","start":"2026-11-30T19:19:45.9080000+00:00","end":"2026-11-30T19:20:55.108Z","turns":11,"cost":0.0153,"tools":null},{"agent":"implementer","task":null,"model":"haiku","start":"2026-11-30T19:22:45.6640000+00:00","end":"2026-11-30T19:23:25.764Z","turns":6,"cost":0.0095,"tools":null},{"agent":"implementer","task":null,"model":"haiku","start":"2026-11-30T19:22:45.6470000+00:00","end":"2026-11-30T19:23:51.647Z","turns":9,"cost":0.0145,"tools":null},{"agent":"reviewer","task":null,"model":"opus","start":"2026-11-30T19:24:24.8310000+00:00","end":"2026-11-30T19:28:02.431Z","turns":12,"cost":0.8348,"tools":null},{"agent":"reviewer","task":null,"model":"opus","start":"2026-11-30T19:24:24.8160000+00:00","end":"2026-11-30T19:28:06.016Z","turns":14,"cost":0.7896,"tools":null},{"agent":"reviewer","task":"fix or recheck","model":"opus","start":null,"end":"2026-11-30T19:29:54.061Z","turns":1,"cost":0.0248,"tools":null},{"agent":"implementer","task":"fix or recheck","model":"haiku","start":"2026-11-30T19:28:53.7380000+00:00","end":"2026-11-30T19:30:11.738Z","turns":9,"cost":0.0201,"tools":null},{"agent":"implementer","task":"fix or recheck","model":"haiku","start":"2026-11-30T19:28:53.8260000+00:00","end":"2026-11-30T19:30:35.726Z","turns":14,"cost":0.0177,"tools":null},{"agent":"implementer","task":"fix or recheck","model":"haiku","start":"2026-11-30T19:30:36.5480000+00:00","end":"2026-11-30T19:31:32.048Z","turns":5,"cost":0.0114,"tools":null},{"agent":"implementer","task":"fix or recheck","model":"haiku","start":"2026-11-30T19:31:41.7450000+00:00","end":"2026-11-30T19:32:07.545Z","turns":5,"cost":0.0048,"tools":null},{"agent":"implementer","task":"fix or recheck","model":"haiku","start":"2026-11-30T19:31:41.8300000+00:00","end":"2026-11-30T19:32:36.630Z","turns":7,"cost":0.0102,"tools":null},{"agent":"reviewer","task":null,"model":"opus","start":"2026-11-30T19:33:04.1510000+00:00","end":"2026-11-30T19:36:39.551Z","turns":15,"cost":0.7819,"tools":null},{"agent":"ac-validator","task":null,"model":"sonnet","start":"2026-11-30T19:36:52.9270000+00:00","end":"2026-11-30T19:37:50.027Z","turns":6,"cost":0.1307,"tools":null}]},{"id":"M2b-review-fixes","title":"Fix what the M1 and M2 reviews found","generation":"2. One session and a reviewer, Java","outcome":"done","start":"2026-12-29T18:21:54.569Z","end":"2026-12-29T19:10:27.924Z","complete":true,"cost":1.7454,"coordination":0.7222354,"note":"Times by session are missing. Run \"node scripts/run.mjs remeasure\" on the computer where this run happened.","findings":0,"reviews":1,"waits":[],"sessions":[]}],"generations":["1. Five agents, .NET","2. One session and a reviewer, Java","3. Agent team, Java"],"prices":"2026-12-29"}
+const $ = (id) => document.getElementById(id)
+const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e }
+const ms = (s) => s.start ? Date.parse(s.end) - Date.parse(s.start) : 0 // an old log may not say when an agent was continued
+const sum = (a, f) => a.reduce((n, x) => n + f(x), 0)
+const dur = (t) => { const s = Math.round(t / 1000); return s < 60 ? `${s} s` : s < 3600 ? `${Math.floor(s / 60)} min ${s % 60 ? s % 60 + ' s' : ''}`.trim() : `${Math.floor(s / 3600)} h ${Math.round(s % 3600 / 60)} min` }
+const short = (t) => t < 60000 ? `${Math.round(t / 1000)} s` : t < 3600000 ? `${Math.round(t / 60000)} min` : `${(t / 3600000).toFixed(1)} h`
+const usd = (n) => n === null ? 'unknown' : '$' + n.toFixed(2)
+const ORDER = ['orchestrator', 'scout', 'planner', 'architect', 'spec-writer', 'test-writer', 'implementer', 'reviewer', 'ac-validator']
+const byOrder = (a, b) => (ORDER.indexOf(a) + 1 || 99) - (ORDER.indexOf(b) + 1 || 99)
+const MODELS = { opus: 'Opus', sonnet: 'Sonnet', haiku: 'Haiku' }
+const color = (m) => `var(--${MODELS[m] ? m : 'other'})`
+/** Agents that do the work. The orchestrator is shown apart, because its time includes waiting for the others. */
+const workers = (r) => r.sessions.filter((s) => s.agent !== 'orchestrator')
+function mostAtOnce(sessions) {
+  const events = sessions.filter((s) => s.start).flatMap((s) => [[Date.parse(s.start), 1], [Date.parse(s.end), -1]]).sort((a, b) => a[0] - b[0] || a[1] - b[1])
+  let now = 0, max = 0; for (const [, d] of events) max = Math.max(max, now += d); return max
+}
+function tip(node, text) {
+  const show = (x, y) => { const t = $('tip'); t.textContent = text; t.hidden = false; const b = t.getBoundingClientRect(); t.style.left = Math.max(8, Math.min(x + 12, innerWidth - b.width - 8)) + 'px'; t.style.top = (y + b.height + 20 > innerHeight ? y - b.height - 10 : y + 16) + 'px' }
+  node.onmousemove = (e) => show(e.clientX, e.clientY); node.onmouseleave = node.onblur = () => { $('tip').hidden = true }
+  node.onfocus = () => { const b = node.getBoundingClientRect(); show(b.left, b.bottom) }
+  node.setAttribute('aria-label', text.replaceAll('\n', ', ')); return node
+}
+function table(node, head, rows) {
+  const cell = (tag, c, i) => el(tag, { className: head[i][1] ? 'n' : '', textContent: c })
+  node.replaceChildren(el('thead', {}, el('tr', {}, ...head.map((h, i) => cell('th', h[0], i)))), el('tbody', {}, ...rows.map((r) => el('tr', {}, ...r.map((c, i) => cell('td', c, i))))))
+}
+function bars(node, rows, format) {
+  const max = Math.max(...rows.map((r) => r.value), 1e-9)
+  node.replaceChildren(...rows.map((r) => tip(el('button', { className: 'hbar', type: 'button' }, el('span', { textContent: r.name }), el('div', {}, el('i', { style: `width:${r.value / max * 72}%` }), el('span', { textContent: format(r.value) }))), r.detail)))
+}
+function timeline(run) {
+  $('timelineTitle').textContent = `${run.id}: ${run.title}`
+  $('timelineNote').textContent = run.note
+  const timed = run.sessions.filter((s) => s.start), untimed = run.sessions.length - timed.length, all = [...timed, ...run.waits]
+  if (untimed) $('timelineNote').textContent += ` ${untimed} continued session${untimed > 1 ? 's are' : ' is'} only in the table, because the log has no start time.`
+  if (!run.sessions.length) { $('gantt').replaceChildren(); $('legend').replaceChildren(); table($('sessions'), [['No sessions recorded']], []); return }
+  const from = Math.min(...all.map((s) => Date.parse(s.start))), to = Math.max(...all.map((s) => Date.parse(s.end))), span = to - from
+  const step = [1, 2, 5, 10, 15, 30, 60, 120, 240, 480, 1440].map((m) => m * 60000).find((m) => span / m <= 8) ?? span / 6
+  const place = (s) => `left:${(Date.parse(s.start) - from) / span * 100}%;width:calc(${ms(s) / span * 100}% - 2px);`
+  const lanes = [...new Set(timed.map((s) => s.agent))].sort(byOrder).map((a) => [a, timed.filter((s) => s.agent === a)])
+  if (run.waits.length) lanes.push(['human decides', run.waits])
+  $('gantt').style.setProperty('--tick', step / span * 100 + '%')
+  const rows = lanes.map(([name, items]) => {
+    const ends = [] // sessions that overlap go on separate lines
+    const nodes = [...items].sort((a, b) => a.start.localeCompare(b.start)).map((s) => {
+      let line = ends.findIndex((e) => e <= Date.parse(s.start)); if (line < 0) line = ends.length
+      ends[line] = Date.parse(s.end)
+      const text = s.what ? `Waiting for the human: ${s.what}\n${dur(ms(s))}` : `${s.agent}${s.task ? `: ${s.task}` : ''}\n${MODELS[s.model] ?? s.model}, ${dur(ms(s))}\n${s.turns} turns${s.tools === null ? '' : `, ${s.tools} tool calls`}\n${usd(s.cost)}`
+      return tip(el('button', { className: 'bar', type: 'button', style: `${place(s)}top:${7 + line * 20}px;background:${s.what ? 'var(--wait)' : color(s.model)}` }), text)
+    })
+    return el('div', { className: 'lane' }, el('span', { textContent: name }), el('div', { className: 'track', style: `height:${ends.length * 20 + 10}px` }, ...nodes))
+  })
+  const ticks = Array.from({ length: Math.floor(span / step) + 1 }, (_, i) => el('span', { textContent: i ? short(i * step) : 'start', style: `left:${i * step / span * 100}%` }))
+  $('gantt').replaceChildren(el('div', { className: 'lane', style: 'border:0' }, el('span'), el('div', { className: 'axis' }, ...ticks)), ...rows)
+  const used = Object.keys(MODELS).filter((m) => run.sessions.some((s) => s.model === m))
+  $('legend').replaceChildren(...used.map((m) => el('span', {}, el('i', { style: `background:${color(m)}` }), MODELS[m])), ...(run.waits.length ? [el('span', {}, el('i', { style: 'background:var(--wait)' }), 'Waiting for the human')] : []))
+  table($('sessions'), [['Agent'], ['Task'], ['Model'], ['Started after', 1], ['Time', 1], ['Turns', 1], ['Tool calls', 1], ['Cost', 1]],
+    [...run.sessions].sort((a, b) => a.end.localeCompare(b.end)).map((s) => [s.agent, s.task ?? '', MODELS[s.model] ?? s.model, s.start ? dur(Date.parse(s.start) - from) : 'not recorded', s.start ? dur(ms(s)) : 'not recorded', s.turns, s.tools ?? 'not recorded', usd(s.cost)]))
+}
+function render() {
+  const g = $('generation').value, inGen = DATA.runs.filter((r) => !g || r.generation === g)
+  const run = inGen.find((r) => r.id === $('run').value), shown = run ? [run] : inGen
+  const work = shown.flatMap(workers), known = shown.filter((r) => r.cost !== null), wait = sum(shown.flatMap((r) => r.waits), ms), judged = shown.filter((r) => r.findings !== null)
+  const tiles = [
+    ['Agent sessions', work.length], ['Agent working time', short(sum(work, ms))], ['Most agents at once', Math.max(0, ...shown.map((r) => mostAtOnce(workers(r))))],
+    ['Waiting for the human', wait ? short(wait) : 'not recorded'], ['Cost at API prices', known.length ? usd(sum(known, (r) => r.cost)) : 'unknown'],
+    ['Serious findings caught in review', judged.length ? sum(judged, (r) => r.findings) : 'not recorded'],
+  ]
+  $('tiles').replaceChildren(...tiles.map(([k, v]) => el('div', { className: 'tile' }, el('b', { textContent: v, style: /^(not|unknown)/.test(v) ? 'font-size:17px;line-height:1.9;color:var(--muted)' : '' }), el('span', { textContent: k }))))
+  timeline(run ?? [...inGen].reverse().find((r) => r.sessions.length) ?? inGen.at(-1))
+  if (!run) $('timelineTitle').textContent += ' (latest run with sessions)'
+  const names = [...new Set(work.map((s) => s.agent))].sort(byOrder), of = (n) => work.filter((s) => s.agent === n)
+  const detail = (n) => { const s = of(n); return `${n}\n${s.length} session${s.length === 1 ? '' : 's'}, ${dur(sum(s, ms))}\n${sum(s, (x) => x.turns)} turns, ${usd(sum(s, (x) => x.cost ?? 0))}` }
+  $('timeNote').textContent = 'Sum of all sessions, so parallel work adds up. Without the orchestrator.'
+  bars($('time'), names.map((n) => ({ name: n, value: sum(of(n), ms), detail: detail(n) })), short)
+  const withSessions = known.filter((r) => r.sessions.length), coordination = sum(withSessions, (r) => r.coordination ?? 0)
+  $('costNote').textContent = 'Runs with sessions recorded.'
+  bars($('cost'), withSessions.length ? [{ name: 'orchestrator', value: coordination, detail: `orchestrator\n${usd(coordination)}` }, ...names.map((n) => ({ name: n, value: sum(of(n), (s) => s.cost ?? 0), detail: detail(n) }))] : [], usd)
+}
+function pickGeneration() {
+  const g = $('generation').value
+  $('run').replaceChildren(el('option', { value: '', textContent: 'All runs' }), ...DATA.runs.filter((r) => !g || r.generation === g).map((r) => el('option', { value: r.id, textContent: `${r.id}: ${r.title}` })))
+  render()
+}
+$('generation').append(el('option', { value: '', textContent: 'All versions' }), ...DATA.generations.filter((g) => DATA.runs.some((r) => r.generation === g)).map((g) => el('option', { value: g, textContent: g })))
+$('generation').onchange = pickGeneration; $('run').onchange = render
+table($('generations'), [['Version'], ['Runs', 1], ['Agent sessions', 1], ['Most at once', 1], ['Cost', 1], ['Orchestrator share', 1]], DATA.generations.map((g) => {
+  const rs = DATA.runs.filter((r) => r.generation === g), known = rs.filter((r) => r.cost !== null), c = sum(known, (r) => r.cost), s = rs.flatMap(workers)
+  return [g, rs.length, s.length || (rs.length ? 'not recorded' : '-'), rs.some((r) => r.sessions.length) ? Math.max(...rs.map((r) => mostAtOnce(workers(r)))) : '-', known.length ? usd(c) + (known.length < rs.length ? ` (${known.length} of ${rs.length} runs)` : '') : '-', known.length ? Math.round(sum(known, (r) => r.coordination ?? 0) / c * 100) + '%' : '-']
+}))
+table($('runs'), [['Run'], ['Outcome'], ['Start to end', 1], ['Agent sessions', 1], ['Cost', 1]], [...DATA.runs].reverse().map((r) => [`${r.id}: ${r.title}`, r.outcome, dur(Date.parse(r.end) - Date.parse(r.start)), workers(r).length || 'not recorded', usd(r.cost)]))
+pickGeneration()
+</script>
+</body>
+</html>
