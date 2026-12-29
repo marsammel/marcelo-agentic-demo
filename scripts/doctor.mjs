@@ -15,7 +15,7 @@ const mac = process.platform === 'darwin'
 check('later', 'demo computer', mac, `${mac ? 'macOS ' + sh('sw_vers', '-productVersion') : os.type()}, ${os.cpus()[0]?.model.trim()}, ${Math.round(os.totalmem() / GB)} GB`, 'This is not the Mac. Run it there too.')
 check('must', 'Node 22 or newer', +process.versions.node.split('.')[0] >= 22, process.version, 'brew install node@22')
 check('must', 'Git', sh('git', '--version'), sh('git', '--version') ?? 'missing', 'xcode-select --install')
-check('must', 'Claude Code', sh('claude', '--version'), sh('claude', '--version') ?? 'missing', 'Install Claude Code and sign in')
+check('later', 'Claude Code', sh('claude', '--version'), sh('claude', '--version') ?? 'missing', 'Only needed to run the agent live. The apps, tests and recorded runs work without it')
 
 const info = sh('docker', 'info', '--format', '"{{json .}}"')?.replace(/^"|"$/g, '')
 let engine; try { engine = JSON.parse(info) } catch { /* no engine */ }

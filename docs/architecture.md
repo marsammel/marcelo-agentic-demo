@@ -3,8 +3,9 @@
 ## Target layout
 ```
 parity/     black-box HTTP tests (Node, no dependencies). Know a base URL and nothing else.
-legacy/     Java 8 WAR on WebLogic 14.1.1: JAX-RS, EJB, JPA, JNDI data source
+legacy/     Java 8 WAR, Java EE 8: JAX-RS, EJB, JPA, JNDI data source. Runs on WildFly 26; WebLogic 14.1.1 next
 modern/     Java 21, Spring Boot, container image
+simulator/  sends the same positions to one or several apps
 web/        React map, copied from marcelo-gps-demo. The same build serves both apps.
 k8s/        Kubernetes manifest for modern/
 ```
@@ -33,7 +34,20 @@ with no licence is simpler to run and scale. The cost is replacing EJB and JNDI 
 **5. OpenRewrite for mechanical changes, Claude for the rest.** A recipe gives the same result every time and is cheap to review.
 Agents handle what needs judgement: EJB to Spring, transactions, configuration.
 
-**6. If WebLogic setup takes more than half a day, use TomEE.** The code stays Java EE; only the server changes. Say so in the demo.
+**6. WildFly 26 is the default server for the legacy app; WebLogic is the goal.** Both run the same Java EE 8 WAR on Java 8. WildFly is free and
+downloads without an account, so the demo never depends on a licence. The WAR already has a `weblogic.xml`, but **it hasn't been deployed on WebLogic yet**.
+Until it has, say WildFly.
+
+**7. The outdated library is commons-io 2.11.0** (CVE-2024-47554, fixed in 2.14.0). The flaw is in `XmlStreamReader`; the app only calls `IOUtils`.
+So a scanner flags it, but the app isn't exploitable through it: upgrade it, and explain why it isn't an emergency.
+
+## Waiting to break in the migration
+Real legacy habits in this code that Java 21 or Spring will not accept as they are:
+- `javax.xml.bind.DatatypeConverter` came with the Java 8 JDK and was removed in Java 11
+- `javax.*` everywhere, and Hibernate 6 behind JPA instead of 5
+- EJB transactions roll back on `@ApplicationException(rollback = true)`. Spring doesn't roll back on checked exceptions by default
+- Timestamps without a time zone, correct only because the server runs in UTC
+- Entities are read after their transaction ends, so a missing `JOIN FETCH` fails at run time and not at compile time
 
 ## Contract
 Confirmed against the running .NET app. The tests in `parity/` are the authority; [parity.md](parity.md) says what "the same" means.

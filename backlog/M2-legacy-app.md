@@ -1,14 +1,17 @@
 # M2 Legacy app
 
-A believable enterprise Java app of its time that passes the parity suite.
+A believable enterprise Java app of its time: JAX-RS, stateless session beans, JPA, container transactions, a JNDI data source, one outdated library.
 
-- Java 8, WAR, `javax.*`: JAX-RS resources, stateless session beans, JPA, container-managed transactions, JNDI data source, `weblogic.xml`
-- PostgreSQL in a container. Builds and runs with containers only: the Mac has no JDK or Maven
-- One outdated library with a published vulnerability that the app really calls, noted in `docs/architecture.md`. M3 upgrades it
-- The code stays portable: only `weblogic.xml` and the data source setup know about WebLogic, so TomEE is a real fallback
-- The React map from `marcelo-gps-demo`, unchanged except for its API address
-- A small simulator in Node that sends the same positions to one or several apps, so both maps can move together later
+| Check | State |
+|---|---|
+| Compiles on JDK 8 with all warnings on | Yes |
+| Parity suite on WildFly 26.1.3, Java 8, PostgreSQL 16 | 38 of 38 |
+| Data survives a restart | Yes |
+| Twelve simultaneous requests for one IMEI | One accepted, eleven get 409 |
+| Same simulator feeding this app and .NET | Yes |
+| Maven build and `docker compose up` | **Not run yet.** The WAR was built with `javac`, because Maven Central and Docker weren't available |
+| WebLogic | **Not run yet** |
+| Independent review | **Pending** |
 
-**Done when:** the parity suite passes, the map moves on the Mac, and one command starts everything.
-
-**Needs from the human:** the WebLogic image (docs/mac-setup.md) and `phase` 3 in `gates.json` with its two commands.
+What the suite caught while this was built: seven failures from one lazy-loading mistake. What it missed: JSON followed by junk was accepted.
+That became a new case in the suite, checked against .NET first.

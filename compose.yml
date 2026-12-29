@@ -1,0 +1,27 @@
+# docker compose up --build -d        map: http://localhost:5173   legacy app: http://localhost:7001
+name: gps
+services:
+  legacy-db:
+    image: postgres:16-alpine
+    environment: { POSTGRES_USER: gps, POSTGRES_PASSWORD: gps, POSTGRES_DB: gps } # local demo only, not published
+    volumes: ["./legacy/db/schema.sql:/docker-entrypoint-initdb.d/schema.sql:ro"]
+    healthcheck: { test: ["CMD", "psql", "-h", "127.0.0.1", "-U", "gps", "-c", "SELECT 1 FROM device LIMIT 1"], interval: 2s, retries: 30 }
+
+  legacy:
+    build: ./legacy
+    environment: { DB_HOST: legacy-db }
+    ports: ["127.0.0.1:7001:7001"]
+    depends_on: { legacy-db: { condition: service_healthy } }
+    healthcheck: { test: ["CMD", "curl", "-fs", "http://localhost:7001/health"], interval: 3s, start_period: 60s, retries: 20 }
+
+  web:
+    build: { context: ./web, args: { VITE_API_URL: "http://localhost:7001" } }
+    ports: ["127.0.0.1:5173:80"]
+
+  simulator:
+    image: node:22-alpine
+    init: true
+    command: ["node", "/simulator/simulator.mjs"]
+    environment: { API: "http://legacy:7001" }
+    volumes: ["./simulator:/simulator:ro"]
+    depends_on: { legacy: { condition: service_healthy } }
