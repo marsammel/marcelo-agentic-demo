@@ -9,7 +9,7 @@ A believable enterprise Java app of its time: JAX-RS, stateless session beans, J
 | Data survives a restart | Yes |
 | Twelve simultaneous requests for one IMEI | One accepted, eleven get 409 |
 | Same simulator feeding this app and .NET | Yes |
-| Maven build and `docker compose up` | **Not run yet.** The WAR was built with `javac`, because Maven Central and Docker weren't available |
+| Containers (Maven build and `docker compose up`) | Work on the Windows PC, confirmed by Marcelo on 29 Dec. Not tried on the Mac yet |
 | WebLogic | **Not run yet** |
 | Independent review | **Pending** |
 
