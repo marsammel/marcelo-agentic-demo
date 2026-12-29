@@ -10,9 +10,9 @@ COPY --from=build /src/target/surefire-reports/*.xml /
 
 FROM eclipse-temurin:21-jdk
 RUN apt-get update && apt-get install -y --no-install-recommends curl unzip && rm -rf /var/lib/apt/lists/*
-RUN curl -fsSL -o /tmp/wildfly.zip https://github.com/wildfly/wildfly/releases/download/26.1.3.Final/wildfly-26.1.3.Final.zip \
- && echo "dd615f2d0d9864683fd45827dd78a3e7fed2b0ee84e1a758ad571fc6edb37ebc  /tmp/wildfly.zip" | sha256sum -c - \
- && unzip -q /tmp/wildfly.zip -d /opt && mv /opt/wildfly-26.1.3.Final /opt/wildfly && rm /tmp/wildfly.zip
+RUN curl -fsSL -o /tmp/wildfly.zip https://github.com/wildfly/wildfly/releases/download/42.0.1.Final/wildfly-42.0.1.Final.zip \
+ && echo "58bf4e41f8667a18611faedaa52f52668c21508d0ee1f67a039b5be96b7373ee  /tmp/wildfly.zip" | sha256sum -c - \
+ && unzip -q /tmp/wildfly.zip -d /opt && mv /opt/wildfly-42.0.1.Final /opt/wildfly && rm /tmp/wildfly.zip
 COPY --from=build /src/target/server/postgresql.jar /tmp/postgresql.jar
 COPY server/wildfly/configure.cli /tmp/configure.cli
 RUN /opt/wildfly/bin/jboss-cli.sh --file=/tmp/configure.cli \

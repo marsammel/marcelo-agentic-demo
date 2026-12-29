@@ -1,7 +1,7 @@
 # Applied once, when the image is built: jboss-cli.sh --file=configure.cli
 embed-server --server-config=standalone.xml --std-out=echo
 batch
-module add --name=org.postgresql --resources=/tmp/postgresql.jar --dependencies=javax.api,javax.transaction.api
+module add --name=org.postgresql --resources=/tmp/postgresql.jar --dependencies=javax.api,jakarta.transaction.api
 /subsystem=datasources/jdbc-driver=postgresql:add(driver-name=postgresql, driver-module-name=org.postgresql, driver-xa-datasource-class-name=org.postgresql.xa.PGXADataSource)
 data-source add --name=GpsDS --jndi-name=java:/jdbc/GpsDS --driver-name=postgresql --connection-url=jdbc:postgresql://${env.DB_HOST:localhost}:${env.DB_PORT:5432}/gps --user-name=${env.DB_USER:gps} --password=${env.DB_PASSWORD:gps} --min-pool-size=2 --max-pool-size=20 --valid-connection-checker-class-name=org.jboss.jca.adapters.jdbc.extensions.postgres.PostgreSQLValidConnectionChecker --validate-on-match=true
 /subsystem=undertow/server=default-server/host=default-host/location=\/:remove
