@@ -1,11 +1,11 @@
 # Java modernization demo
 
-The same GPS tracking app, twice: a legacy Java 8 application on WebLogic, and its migration to Java 21 and Spring Boot.
+The same GPS tracking app, twice: a legacy Java 8 / Java EE application, and its migration to Java 21 and Spring Boot.
 One test suite judges both. Claude does most of the work inside a harness that checks it.
 
 I built the legacy app for this demo. It isn't a production system.
 
-**Status:** phase 2 of 6. The harness and the parity suite work. The Java applications don't exist yet; see the [backlog](backlog/README.md).
+**Status:** phase 3 of 6. The harness, the parity suite and the legacy app work. The migration hasn't started; see the [backlog](backlog/README.md).
 
 ## Where to look
 | Question | File |
@@ -19,15 +19,21 @@ I built the legacy app for this demo. It isn't a production system.
 | What did it cost? | [`docs/metrics.md`](docs/metrics.md) |
 | How are the apps built? | [`docs/architecture.md`](docs/architecture.md) |
 
-## Use it
+## Run the demo
+```sh
+docker compose up --build -d     # then open http://localhost:5173
+docker compose down              # stop and forget the data
+```
+The legacy app answers on <http://localhost:7001/api/devices>.
+
+## Work on it
 Needs Node 22, Git, Claude Code and a container engine such as Rancher Desktop: see [`docs/mac-setup.md`](docs/mac-setup.md).
-In phase 2 the gates also need the .NET 10 SDK and `marcelo-gps-demo` next to this repo.
 
 ```sh
 node scripts/doctor.mjs         # is this computer ready?
 node scripts/gates.mjs          # does everything pass?
 claude
-> /marcelo-java-delivery M2
+> /marcelo-java-delivery M3
 ```
 
 **Changing a protected file** (you, not Claude): edit it yourself, or let Claude do it in a session that you unlock:

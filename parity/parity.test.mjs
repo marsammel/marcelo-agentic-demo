@@ -60,7 +60,7 @@ test('Devices.create_rejects_invalid_fields', async () => {
 test('Devices.create_reports_the_first_invalid_field', async () =>
   problem(await post('/api/devices', { name: '', color: 'red', imei: 'x' }), 400, BAD_NAME))
 test('Devices.create_rejects_bodies_that_are_not_a_device', async () => {
-  for (const body of ['', '{bad', 'null', '[]', '"x"', '{"name":5,"color":"#1e88e5"}']) problem(await post('/api/devices', body), 400, BAD_DEVICE)
+  for (const body of ['', '{bad', '{"name":"A","color":"#1e88e5"} junk', 'null', '[]', '"x"', '{"name":5,"color":"#1e88e5"}']) problem(await post('/api/devices', body), 400, BAD_DEVICE)
 })
 test('Devices.writes_require_json_content_type', async () => {
   const body = '{"name":"A","color":"#1e88e5"}', text = { 'Content-Type': 'text/plain' }
@@ -159,7 +159,7 @@ test('Ingest.missing_device_id_reads_as_the_zero_id', async () =>
   problem(await post(INGEST, {}), 404, missing('00000000-0000-0000-0000-000000000000')))
 test('Ingest.rejects_malformed_bodies', async () => {
   for (const [body, detail] of [
-    ['', 'Invalid position payload: body must be valid JSON.'], ['{bad', 'Invalid position payload: body must be valid JSON.'],
+    ['', 'Invalid position payload: body must be valid JSON.'], ['{bad', 'Invalid position payload: body must be valid JSON.'], ['[] junk', 'Invalid position payload: body must be valid JSON.'],
     ['null', 'Invalid position payload: body must not be null.'], ['"x"', BAD_SHAPE], ['5', BAD_SHAPE],
     ['{"deviceId":"zzz","lat":1,"lng":1}', BAD_SHAPE], [`{"deviceId":"${UNKNOWN}","lat":"north","lng":1}`, BAD_SHAPE],
     ['[]', 'At least one position is required.'], ['[null]', 'Invalid position payload: array items must not be null.'],

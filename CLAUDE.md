@@ -1,6 +1,6 @@
 # Java modernization demo
 
-A small GPS tracking app built twice: first as a legacy Java 8 application on WebLogic, then migrated to
+A small GPS tracking app built twice: first as a legacy Java 8 / Java EE 8 application, then migrated to
 Java 21 and Spring Boot. Both must behave the same, and that is measured. It was built as a demonstration;
 never describe the legacy app as a real production system.
 
