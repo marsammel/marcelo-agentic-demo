@@ -1,9 +1,9 @@
 {
   "id": "M3b-jakarta",
   "title": "javax to jakarta, on a server that supports it",
-  "outcome": "running",
+  "outcome": "done",
   "startedAt": "2026-12-29T20:04:36.719Z",
-  "closedAt": null,
+  "closedAt": "2026-12-29T22:57:58.919Z",
   "pipeline": "agent team",
   "windows": [],
   "gates": [
@@ -33,11 +33,313 @@
       "checkpoint": "plan",
       "decision": "approved",
       "note": "yes"
+    },
+    {
+      "askedAt": "2026-12-29T21:01:38.645Z",
+      "at": "2026-12-29T22:57:29.679Z",
+      "checkpoint": "merge",
+      "decision": "approved",
+      "note": "yes (merge feature/M3b into main and approve differences 2 new text, 6, 7 and 8)"
     }
   ],
-  "usage": null,
-  "asked": {
-    "checkpoint": "merge",
-    "at": "2026-12-29T21:01:38.645Z"
+  "usage": {
+    "complete": true,
+    "problems": [],
+    "cost": 4.5381,
+    "parts": [
+      {
+        "who": "main session",
+        "session": "6fc42be0-102c-46fb-a763-f852f0f3abc1",
+        "byModel": {
+          "sonnet": {
+            "turns": 28,
+            "input": 62,
+            "write5m": 0,
+            "write1h": 180778,
+            "read": 2996059,
+            "output": 18598,
+            "cost": 1.2088218999999998
+          }
+        }
+      },
+      {
+        "who": "subagent",
+        "session": "6fc42be0-102c-46fb-a763-f852f0f3abc1",
+        "byModel": {
+          "haiku": {
+            "turns": 9,
+            "input": 18,
+            "write5m": 38025,
+            "write1h": 0,
+            "read": 206009,
+            "output": 5415,
+            "cost": 0.009522515
+          }
+        }
+      },
+      {
+        "who": "subagent",
+        "session": "6fc42be0-102c-46fb-a763-f852f0f3abc1",
+        "byModel": {
+          "opus": {
+            "turns": 9,
+            "input": 18,
+            "write5m": 89564,
+            "write1h": 0,
+            "read": 393302,
+            "output": 12779,
+            "cost": 0.7821324
+          }
+        }
+      },
+      {
+        "who": "subagent",
+        "session": "6fc42be0-102c-46fb-a763-f852f0f3abc1",
+        "byModel": {
+          "sonnet": {
+            "turns": 8,
+            "input": 16,
+            "write5m": 34492,
+            "write1h": 0,
+            "read": 156079,
+            "output": 8580,
+            "cost": 0.1876699
+          }
+        }
+      },
+      {
+        "who": "subagent",
+        "session": "6fc42be0-102c-46fb-a763-f852f0f3abc1",
+        "byModel": {
+          "haiku": {
+            "turns": 33,
+            "input": 66,
+            "write5m": 67515,
+            "write1h": 0,
+            "read": 1510374,
+            "output": 25923,
+            "cost": 0.036511215
+          }
+        }
+      },
+      {
+        "who": "subagent",
+        "session": "6fc42be0-102c-46fb-a763-f852f0f3abc1",
+        "byModel": {
+          "opus": {
+            "turns": 5,
+            "input": 10,
+            "write5m": 67083,
+            "write1h": 0,
+            "read": 140620,
+            "output": 13319,
+            "cost": 0.629959
+          }
+        }
+      },
+      {
+        "who": "subagent",
+        "session": "6fc42be0-102c-46fb-a763-f852f0f3abc1",
+        "byModel": {
+          "haiku": {
+            "turns": 8,
+            "input": 16,
+            "write5m": 67431,
+            "write1h": 0,
+            "read": 246300,
+            "output": 21690,
+            "cost": 0.021738475
+          }
+        }
+      },
+      {
+        "who": "subagent",
+        "session": "6fc42be0-102c-46fb-a763-f852f0f3abc1",
+        "byModel": {
+          "haiku": {
+            "turns": 6,
+            "input": 12,
+            "write5m": 50365,
+            "write1h": 0,
+            "read": 147140,
+            "output": 14452,
+            "cost": 0.014994225
+          }
+        }
+      },
+      {
+        "who": "subagent",
+        "session": "6fc42be0-102c-46fb-a763-f852f0f3abc1",
+        "byModel": {
+          "opus": {
+            "turns": 14,
+            "input": 28,
+            "write5m": 148510,
+            "write1h": 0,
+            "read": 1287787,
+            "output": 32328,
+            "cost": 1.6467794
+          }
+        }
+      }
+    ],
+    "dispatches": [
+      {
+        "agent": "orchestrator",
+        "task": null,
+        "model": "sonnet",
+        "startedAt": "2026-12-29T20:04:36.990Z",
+        "endedAt": "2026-12-29T20:05:49.856Z",
+        "seconds": 73,
+        "turns": 5,
+        "tools": 4,
+        "tokensIn": 468620,
+        "tokensOut": 1951,
+        "cost": 0.0943
+      },
+      {
+        "agent": "scout",
+        "task": "code",
+        "model": "haiku",
+        "startedAt": "2026-12-29T20:04:44.420Z",
+        "endedAt": "2026-12-29T20:06:16.395Z",
+        "seconds": 92,
+        "turns": 8,
+        "tools": 35,
+        "tokensIn": 313747,
+        "tokensOut": 21690,
+        "cost": 0.0217
+      },
+      {
+        "agent": "scout",
+        "task": "build",
+        "model": "haiku",
+        "startedAt": "2026-12-29T20:04:44.425Z",
+        "endedAt": "2026-12-29T20:05:48.738Z",
+        "seconds": 64,
+        "turns": 6,
+        "tools": 26,
+        "tokensIn": 197517,
+        "tokensOut": 14452,
+        "cost": 0.015
+      },
+      {
+        "agent": "orchestrator",
+        "task": null,
+        "model": "sonnet",
+        "startedAt": "2026-12-29T20:05:49.856Z",
+        "endedAt": "2026-12-29T20:08:14.424Z",
+        "seconds": 145,
+        "turns": 5,
+        "tools": 3,
+        "tokensIn": 504069,
+        "tokensOut": 1401,
+        "cost": 0.0964
+      },
+      {
+        "agent": "architect",
+        "task": "plan",
+        "model": "opus",
+        "startedAt": "2026-12-29T20:06:20.607Z",
+        "endedAt": "2026-12-29T20:08:07.279Z",
+        "seconds": 107,
+        "turns": 5,
+        "tools": 34,
+        "tokensIn": 207713,
+        "tokensOut": 13319,
+        "cost": 0.63
+      },
+      {
+        "agent": "orchestrator",
+        "task": null,
+        "model": "sonnet",
+        "startedAt": "2026-12-29T20:40:00.459Z",
+        "endedAt": "2026-12-29T21:04:51.370Z",
+        "seconds": 1491,
+        "turns": 16,
+        "tools": 25,
+        "tokensIn": 1912251,
+        "tokensOut": 13953,
+        "cost": 0.4786
+      },
+      {
+        "agent": "test-writer",
+        "task": "T1",
+        "model": "sonnet",
+        "startedAt": "2026-12-29T20:40:03.683Z",
+        "endedAt": "2026-12-29T20:41:25.855Z",
+        "seconds": 82,
+        "turns": 8,
+        "tools": 13,
+        "tokensIn": 190587,
+        "tokensOut": 8580,
+        "cost": 0.1877
+      },
+      {
+        "agent": "implementer",
+        "task": "T2",
+        "model": "haiku",
+        "startedAt": "2026-12-29T20:41:31.119Z",
+        "endedAt": "2026-12-29T20:43:03.178Z",
+        "seconds": 92,
+        "turns": 9,
+        "tools": 10,
+        "tokensIn": 244052,
+        "tokensOut": 5415,
+        "cost": 0.0095
+      },
+      {
+        "agent": "implementer",
+        "task": "T3",
+        "model": "haiku",
+        "startedAt": "2026-12-29T20:43:09.203Z",
+        "endedAt": "2026-12-29T20:48:09.974Z",
+        "seconds": 301,
+        "turns": 33,
+        "tools": 38,
+        "tokensIn": 1577955,
+        "tokensOut": 25923,
+        "cost": 0.0365
+      },
+      {
+        "agent": "reviewer",
+        "task": "behaviour",
+        "model": "opus",
+        "startedAt": "2026-12-29T20:49:32.627Z",
+        "endedAt": "2026-12-29T20:59:28.761Z",
+        "seconds": 596,
+        "turns": 14,
+        "tools": 24,
+        "tokensIn": 1436325,
+        "tokensOut": 32328,
+        "cost": 1.6468
+      },
+      {
+        "agent": "reviewer",
+        "task": "security",
+        "model": "opus",
+        "startedAt": "2026-12-29T20:49:32.638Z",
+        "endedAt": "2026-12-29T20:51:59.253Z",
+        "seconds": 147,
+        "turns": 9,
+        "tools": 20,
+        "tokensIn": 482884,
+        "tokensOut": 12779,
+        "cost": 0.7821
+      },
+      {
+        "agent": "orchestrator",
+        "task": null,
+        "model": "sonnet",
+        "startedAt": "2026-12-29T22:57:19.403Z",
+        "endedAt": "2026-12-29T22:57:58.453Z",
+        "seconds": 39,
+        "turns": 2,
+        "tools": 2,
+        "tokensIn": 291959,
+        "tokensOut": 1293,
+        "cost": 0.5395
+      }
+    ]
   }
 }
