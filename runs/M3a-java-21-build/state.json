@@ -1,9 +1,9 @@
 {
   "id": "M3a-java-21-build",
   "title": "Modern app builds and runs on Java 21",
-  "outcome": "running",
+  "outcome": "blocked",
   "startedAt": "2026-12-29T19:12:45.718Z",
-  "closedAt": null,
+  "closedAt": "2026-12-29T19:42:10.086Z",
   "gates": [
     {
       "at": "2026-12-29T19:15:37.763Z",
@@ -33,6 +33,12 @@
       "blocker": 1,
       "major": 0,
       "minor": 2
+    },
+    {
+      "at": "2026-12-29T19:42:09.998Z",
+      "blocker": 1,
+      "major": 0,
+      "minor": 1
     }
   ],
   "human": [
@@ -49,5 +55,71 @@
       "note": "Differences 1 to 3: \"tes\" (yes). Corrected entry 1 and new entry 4: \"yes (continue, you should not be stopping for questions like this, only for human gates in planning and at pr level)\""
     }
   ],
-  "usage": null
+  "usage": {
+    "complete": true,
+    "problems": [],
+    "cost": 4.1427,
+    "parts": [
+      {
+        "who": "main session",
+        "session": "297ea9dc-628d-4159-8494-12d79af6025d",
+        "byModel": {
+          "opus": {
+            "turns": 18,
+            "input": 40,
+            "write5m": 0,
+            "write1h": 56841,
+            "read": 4016471,
+            "output": 27615,
+            "cost": 1.8104822
+          }
+        }
+      },
+      {
+        "who": "subagent",
+        "session": "297ea9dc-628d-4159-8494-12d79af6025d",
+        "byModel": {
+          "opus": {
+            "turns": 7,
+            "input": 14,
+            "write5m": 68029,
+            "write1h": 0,
+            "read": 298086,
+            "output": 12578,
+            "cost": 0.6513782
+          }
+        }
+      },
+      {
+        "who": "subagent",
+        "session": "297ea9dc-628d-4159-8494-12d79af6025d",
+        "byModel": {
+          "opus": {
+            "turns": 8,
+            "input": 16,
+            "write5m": 87317,
+            "write1h": 0,
+            "read": 389175,
+            "output": 21073,
+            "cost": 0.935944
+          }
+        }
+      },
+      {
+        "who": "subagent",
+        "session": "297ea9dc-628d-4159-8494-12d79af6025d",
+        "byModel": {
+          "opus": {
+            "turns": 9,
+            "input": 18,
+            "write5m": 72220,
+            "write1h": 0,
+            "read": 429190,
+            "output": 14894,
+            "cost": 0.7448899999999999
+          }
+        }
+      }
+    ]
+  }
 }
