@@ -17,11 +17,12 @@ Tried in a scratch copy on 29 Dec. The .NET app passes all 47 tests. Unfixed leg
 - Adding the reviewer's 8 breaks to `scripts/mutants.mjs`: also protected
 - Minor findings that have no fix here. They are listed as known gaps in `docs/parity.md`:
   500 for very deep JSON, for `1e99999999999` and for a NUL character in a name; dates before October 1582 stored some days off; `24:00:00` accepted;
-  a name made only of non-breaking spaces accepted; 406 for `Accept: application/xml`; timestamps without an offset read as UTC
+  a name made only of non-breaking spaces accepted; an error in the log for a preflight from an unknown origin; 406 for `Accept: application/xml`; timestamps without an offset read as UTC
+- A gate for the web tests (M2 minor 8): `gates.json` is protected
 - `modern/`, which is M3a
 
 ## Acceptance criteria
-- **AC-1** If a position has a null or wrongly typed field, or text after the JSON, then the app shall answer 400 and store nothing.
+- **AC-1** If a position has a null in a required field, a wrongly typed field, or text after the JSON, then the app shall answer 400 and store nothing.
 - **AC-2** If a position has an invalid value and an unknown device, then the app shall report the invalid value.
 - **AC-3** When the web app sends a PUT or DELETE preflight, or receives an error, the app shall send the CORS headers the browser needs.
 - **AC-4** The app shall accept `application/json` with a charset, and answer 404 to a PUT with a malformed id.
@@ -44,6 +45,7 @@ Tried in a scratch copy on 29 Dec. The .NET app passes all 47 tests. Unfixed leg
 None between legacy and modern: modern doesn't exist yet.
 
 ## Risks and assumptions
-- Requests that write to the same device now wait for each other. Different devices are not affected.
+- Requests that write to the same device now wait for each other. Each waiting request holds one of the 20 database
+  connections, so more than about 20 simultaneous writes to one device also slow down the others. They get slower, not wrong.
 - The `Parallel` tests depend on timing, so a pass is strong evidence, not proof. They repeat each race 8 to 20 times.
 - The gates in phase 3 run the suite against legacy only. The .NET proof is run by hand and recorded in the commit message.

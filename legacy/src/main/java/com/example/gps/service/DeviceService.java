@@ -40,8 +40,8 @@ public class DeviceService {
     }
 
     /**
-     * Finds a device and locks it until the transaction ends. Everything that changes a device or its positions starts here,
-     * so those changes happen one at a time. Whoever needs several devices must lock them in id order, or two requests can deadlock.
+     * Finds a device and locks it until the transaction ends. Update and delete start here.
+     * PositionService.lockInOrder takes the same lock for ingest, so changes to one device happen one at a time. Keep the two alike.
      */
     private Device lock(String id) throws ServiceException {
         List<Device> found = em.createNamedQuery("Device.byId", Device.class)

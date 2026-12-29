@@ -141,6 +141,9 @@ test('Ingest.optional_fields_default', async () => {
   assert.ok('speedKmh' in p && 'heading' in p, 'null fields must be present')
   assert.deepEqual([p.speedKmh, p.heading], [null, null])
   assert.equal(instant(p.recordedAt), instant(p.receivedAt), 'recordedAt defaults to the time of arrival')
+  assert.equal((await post(INGEST, { deviceId: d.id, lat: 0, lng: 0, speedKmh: null, heading: null, recordedAt: null })).status, 202, 'an explicit null is the same as leaving the field out')
+  const [q] = await trail(d.id)
+  assert.deepEqual([q.speedKmh, q.heading, instant(q.recordedAt)], [null, null, instant(q.receivedAt)])
 })
 test('Ingest.offsets_are_understood', async () => {
   const d = await newDevice()

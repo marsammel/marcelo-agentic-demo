@@ -31,4 +31,8 @@ Found by the [M2 review](reviews/M2-review-1.md). The legacy app differs from .N
 - It answers 406 to `Accept: application/xml`. .NET sends JSON.
 - It reads a timestamp without an offset as UTC. .NET uses the server's time zone.
 
+Two more things the suite can't show:
+- Turning off the rollback in `@ApplicationException(rollback = true)` fails no test. The Spring version needs its own test for this.
+- A preflight from an unknown origin is refused correctly, but legacy logs it as an unexpected error.
+
 The `Parallel` tests repeat each race several times. They depend on timing, so a pass is strong evidence and not proof.
