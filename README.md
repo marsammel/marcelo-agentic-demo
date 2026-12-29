@@ -5,7 +5,7 @@ One test suite judges both. Claude does most of the work inside a harness that c
 
 I built the legacy app for this demo. It isn't a production system.
 
-**Status:** phase 4 of 6. The harness, the parity suite and the legacy app work. The migration has started: `modern/` runs on Java 21, still on Java EE 8 and WildFly; see the [backlog](backlog/README.md).
+**Status:** phase 4 of 6. The harness, the parity suite and the legacy app work. The migration has started: `modern/` runs on Java 21 and Jakarta EE 11, still on WildFly; see the [backlog](backlog/README.md).
 
 ## Where to look
 | Question | File |

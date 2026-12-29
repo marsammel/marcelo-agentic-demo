@@ -41,10 +41,12 @@ Until it has, say WildFly.
 **7. The outdated library is commons-io 2.11.0** (CVE-2024-47554, fixed in 2.14.0). The flaw is in `XmlStreamReader`; the app only calls `IOUtils`.
 So a scanner flags it, but the app isn't exploitable through it: upgrade it, and explain why it isn't an emergency.
 
+**8. Until Spring Boot (M3c), `modern/` runs on WildFly 42.0.1.Final:** Jakarta EE 11, Java 21 and Hibernate 7.4.
+
 ## Waiting to break in the migration
 Real legacy habits in this code that Java 21 or Spring will not accept as they are:
 - `javax.xml.bind.DatatypeConverter` came with the Java 8 JDK and was removed in Java 11
-- `javax.*` everywhere, and Hibernate 6 behind JPA instead of 5
+- `javax.*` everywhere, and Hibernate 7 behind JPA instead of 5
 - EJB transactions roll back on `@ApplicationException(rollback = true)`. Spring doesn't roll back on checked exceptions by default
 - Timestamps without a time zone, correct only because the server runs in UTC
 - Entities are read after their transaction ends, so a missing `JOIN FETCH` fails at run time and not at compile time
