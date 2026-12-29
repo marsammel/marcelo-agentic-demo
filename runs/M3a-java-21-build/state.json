@@ -1,0 +1,18 @@
+{
+  "id": "M3a-java-21-build",
+  "title": "Modern app builds and runs on Java 21",
+  "outcome": "running",
+  "startedAt": "2026-12-29T19:12:45.718Z",
+  "closedAt": null,
+  "gates": [],
+  "reviews": [],
+  "human": [
+    {
+      "at": "2026-12-29T19:13:19.359Z",
+      "checkpoint": "plan",
+      "decision": "approved",
+      "note": "yes, approve the M3a plan and build it"
+    }
+  ],
+  "usage": null
+}
