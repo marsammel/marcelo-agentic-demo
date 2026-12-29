@@ -1,0 +1,279 @@
+{
+  "id": "M3a-java-21-build",
+  "title": "Modern app builds and runs on Java 21",
+  "outcome": "done",
+  "startedAt": "2026-12-29T19:12:45.718Z",
+  "closedAt": "2026-12-29T20:04:32.475Z",
+  "gates": [
+    {
+      "at": "2026-12-29T19:15:37.763Z",
+      "result": "PASS",
+      "failed": []
+    },
+    {
+      "at": "2026-12-29T19:25:04.634Z",
+      "result": "PASS",
+      "failed": []
+    },
+    {
+      "at": "2026-12-29T19:33:32.774Z",
+      "result": "PASS",
+      "failed": []
+    },
+    {
+      "at": "2026-12-29T20:03:18.301Z",
+      "result": "PASS",
+      "failed": []
+    }
+  ],
+  "reviews": [
+    {
+      "at": "2026-12-29T19:22:37.357Z",
+      "blocker": 1,
+      "major": 0,
+      "minor": 2
+    },
+    {
+      "at": "2026-12-29T19:29:33.611Z",
+      "blocker": 1,
+      "major": 0,
+      "minor": 2
+    },
+    {
+      "at": "2026-12-29T19:42:09.998Z",
+      "blocker": 1,
+      "major": 0,
+      "minor": 1
+    }
+  ],
+  "human": [
+    {
+      "at": "2026-12-29T19:13:19.359Z",
+      "checkpoint": "plan",
+      "decision": "approved",
+      "note": "yes, approve the M3a plan and build it"
+    },
+    {
+      "at": "2026-12-29T19:32:42.609Z",
+      "checkpoint": "plan",
+      "decision": "approved",
+      "note": "Differences 1 to 3: \"tes\" (yes). Corrected entry 1 and new entry 4: \"yes (continue, you should not be stopping for questions like this, only for human gates in planning and at pr level)\""
+    },
+    {
+      "askedAt": "2026-12-29T20:03:23.458Z",
+      "at": "2026-12-29T20:04:32.392Z",
+      "checkpoint": "merge",
+      "decision": "approved",
+      "note": "yes, merge M3a and start M3b",
+      "acceptOpen": true
+    }
+  ],
+  "usage": {
+    "complete": true,
+    "problems": [],
+    "cost": 4.2183,
+    "parts": [
+      {
+        "who": "main session",
+        "session": "297ea9dc-628d-4159-8494-12d79af6025d",
+        "byModel": {
+          "opus": {
+            "turns": 18,
+            "input": 40,
+            "write5m": 0,
+            "write1h": 56841,
+            "read": 4016471,
+            "output": 27615,
+            "cost": 1.8104822
+          }
+        }
+      },
+      {
+        "who": "subagent",
+        "session": "297ea9dc-628d-4159-8494-12d79af6025d",
+        "byModel": {
+          "opus": {
+            "turns": 7,
+            "input": 14,
+            "write5m": 68029,
+            "write1h": 0,
+            "read": 298086,
+            "output": 12578,
+            "cost": 0.6513782
+          }
+        }
+      },
+      {
+        "who": "subagent",
+        "session": "297ea9dc-628d-4159-8494-12d79af6025d",
+        "byModel": {
+          "opus": {
+            "turns": 8,
+            "input": 16,
+            "write5m": 87317,
+            "write1h": 0,
+            "read": 389175,
+            "output": 21073,
+            "cost": 0.935944
+          }
+        }
+      },
+      {
+        "who": "subagent",
+        "session": "297ea9dc-628d-4159-8494-12d79af6025d",
+        "byModel": {
+          "opus": {
+            "turns": 9,
+            "input": 18,
+            "write5m": 72220,
+            "write1h": 0,
+            "read": 429190,
+            "output": 14894,
+            "cost": 0.7448899999999999
+          }
+        }
+      },
+      {
+        "who": "main session",
+        "session": "6fc42be0-102c-46fb-a763-f852f0f3abc1",
+        "byModel": {
+          "sonnet": {
+            "turns": 4,
+            "input": 10,
+            "write5m": 0,
+            "write1h": 4765,
+            "read": 340106,
+            "output": 2255,
+            "cost": 0.0756406
+          }
+        }
+      }
+    ],
+    "dispatches": [
+      {
+        "agent": "orchestrator",
+        "task": null,
+        "model": "opus",
+        "startedAt": "2026-12-29T19:12:46.222Z",
+        "endedAt": "2026-12-29T19:12:50.293Z",
+        "seconds": 4,
+        "turns": 1,
+        "tools": 0,
+        "tokensIn": 197698,
+        "tokensOut": 435,
+        "cost": 0.0735
+      },
+      {
+        "agent": "orchestrator",
+        "task": null,
+        "model": "opus",
+        "startedAt": "2026-12-29T19:12:58.088Z",
+        "endedAt": "2026-12-29T19:22:49.588Z",
+        "seconds": 592,
+        "turns": 8,
+        "tools": 10,
+        "tokensIn": 1712319,
+        "tokensOut": 15482,
+        "cost": 0.8815
+      },
+      {
+        "agent": "reviewer",
+        "task": "Second review of M3a",
+        "model": "opus",
+        "startedAt": "2026-12-29T19:12:58.088Z",
+        "endedAt": "2026-12-29T19:29:04.537Z",
+        "seconds": 966,
+        "turns": 7,
+        "tools": 13,
+        "tokensIn": 366129,
+        "tokensOut": 12578,
+        "cost": 0.6514
+      },
+      {
+        "agent": "reviewer",
+        "task": "Independent review of M3a",
+        "model": "opus",
+        "startedAt": "2026-12-29T19:12:58.088Z",
+        "endedAt": "2026-12-29T19:22:22.977Z",
+        "seconds": 565,
+        "turns": 8,
+        "tools": 16,
+        "tokensIn": 476508,
+        "tokensOut": 21073,
+        "cost": 0.9359
+      },
+      {
+        "agent": "reviewer",
+        "task": "Third review of M3a",
+        "model": "opus",
+        "startedAt": "2026-12-29T19:12:58.088Z",
+        "endedAt": "2026-12-29T19:41:54.113Z",
+        "seconds": 1736,
+        "turns": 9,
+        "tools": 16,
+        "tokensIn": 501428,
+        "tokensOut": 14894,
+        "cost": 0.7449
+      },
+      {
+        "agent": "orchestrator",
+        "task": null,
+        "model": "opus",
+        "startedAt": "2026-12-29T19:24:00.256Z",
+        "endedAt": "2026-12-29T19:29:55.746Z",
+        "seconds": 355,
+        "turns": 5,
+        "tools": 4,
+        "tokensIn": 1170626,
+        "tokensOut": 6680,
+        "cost": 0.4824
+      },
+      {
+        "agent": "orchestrator",
+        "task": null,
+        "model": "opus",
+        "startedAt": "2026-12-29T19:32:25.322Z",
+        "endedAt": "2026-12-29T19:41:54.118Z",
+        "seconds": 569,
+        "turns": 4,
+        "tools": 4,
+        "tokensIn": 992709,
+        "tokensOut": 5018,
+        "cost": 0.373
+      },
+      {
+        "agent": "orchestrator",
+        "task": null,
+        "model": "sonnet",
+        "startedAt": "2026-12-29T20:03:18.390Z",
+        "endedAt": "2026-12-29T20:03:32.488Z",
+        "seconds": 14,
+        "turns": 3,
+        "tools": 2,
+        "tokensIn": 257395,
+        "tokensOut": 1794,
+        "cost": 0.0622
+      },
+      {
+        "agent": "orchestrator",
+        "task": null,
+        "model": "sonnet",
+        "startedAt": "2026-12-29T20:04:18.417Z",
+        "endedAt": "2026-12-29T20:04:32.251Z",
+        "seconds": 14,
+        "turns": 1,
+        "tools": 1,
+        "tokensIn": 87486,
+        "tokensOut": 461,
+        "cost": 0.0134
+      }
+    ]
+  },
+  "windows": [
+    {
+      "from": "2026-12-29T19:12:45.718Z",
+      "to": "2026-12-29T19:42:10.086Z",
+      "next": "2026-12-29T20:02:22.007Z"
+    }
+  ]
+}

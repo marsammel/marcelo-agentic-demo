@@ -1,0 +1,96 @@
+package com.example.gps.web;
+
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.StringReader;
+import java.util.Date;
+import java.util.NoSuchElementException;
+import java.util.regex.Pattern;
+import javax.json.Json;
+import javax.json.JsonException;
+import javax.json.JsonNumber;
+import javax.json.JsonObject;
+import javax.json.JsonString;
+import javax.json.JsonValue;
+import javax.json.JsonValue.ValueType;
+import javax.json.stream.JsonParser;
+import javax.ws.rs.core.MediaType;
+import javax.xml.datatype.DatatypeFactory;
+import org.apache.commons.io.IOUtils;
+
+/** Reads request bodies by hand, because clients depend on exactly which mistakes are rejected and how. */
+final class JsonBody {
+
+    private static final Pattern DATE_TIME =
+        Pattern.compile("\\d{4}-\\d\\d-\\d\\dT\\d\\d:\\d\\d:\\d\\d(\\.\\d+)?(Z|[+-]\\d\\d:\\d\\d)?");
+
+    /** DatatypeConverter, which Java 11 removed, used this same parser. Its calendar rules are part of the behaviour. */
+    private static final DatatypeFactory DATES = DatatypeFactory.newDefaultInstance();
+
+    /** A field has the wrong type. The caller knows which message to send. */
+    static final class ShapeException extends Exception {
+        private static final long serialVersionUID = 1L;
+    }
+
+    private JsonBody() {
+    }
+
+    static JsonValue read(MediaType type, InputStream body, String malformed) throws IOException {
+        if (type == null || !"application".equalsIgnoreCase(type.getType())
+            || !(type.getSubtype().equalsIgnoreCase("json") || type.getSubtype().toLowerCase().endsWith("+json"))) {
+            throw HttpProblem.unsupportedMediaType();
+        }
+        String text = IOUtils.toString(body, "UTF-8");
+        JsonParser parser = Json.createParser(new StringReader(text));
+        try {
+            parser.next();
+            JsonValue value = parser.getValue();
+            if (parser.hasNext()) { // anything after the first value makes the body invalid
+                throw HttpProblem.badRequest(malformed);
+            }
+            return value;
+        } catch (JsonException e) {
+            throw HttpProblem.badRequest(malformed);
+        } catch (NoSuchElementException e) { // an empty body
+            throw HttpProblem.badRequest(malformed);
+        } finally {
+            parser.close();
+        }
+    }
+
+    static String string(JsonObject o, String field) throws ShapeException {
+        JsonValue v = value(o, field, ValueType.STRING);
+        return v == null ? null : ((JsonString) v).getString();
+    }
+
+    static Double number(JsonObject o, String field) throws ShapeException {
+        JsonValue v = value(o, field, ValueType.NUMBER);
+        return v == null ? null : ((JsonNumber) v).doubleValue();
+    }
+
+    static Date date(JsonObject o, String field) throws ShapeException {
+        String text = string(o, field);
+        if (text == null) {
+            return null;
+        }
+        if (!DATE_TIME.matcher(text).matches()) {
+            throw new ShapeException();
+        }
+        try {
+            return DATES.newXMLGregorianCalendar(text).toGregorianCalendar().getTime();
+        } catch (IllegalArgumentException e) {
+            throw new ShapeException();
+        }
+    }
+
+    private static JsonValue value(JsonObject o, String field, ValueType expected) throws ShapeException {
+        JsonValue v = o.get(field);
+        if (v == null || v.getValueType() == ValueType.NULL) {
+            return null;
+        }
+        if (v.getValueType() != expected) {
+            throw new ShapeException();
+        }
+        return v;
+    }
+}
