@@ -13,7 +13,7 @@ const config = readJson(path.join(ROOT, 'gates.json'))
 // Delete old reports so stale results can never count as evidence.
 for (const f of walk(ROOT, (p) => /\/(surefire|failsafe|junit)-reports\/.*\.xml$/.test(p))) fs.unlinkSync(f)
 
-const due = config.gates.filter((g) => g.from <= config.phase)
+const due = config.gates.filter((g) => g.from <= config.phase && config.phase <= (g.until ?? Infinity))
 const results = new Map()
 // Commands first: the evidence check reads the reports they produce.
 for (const g of [...due.filter((g) => !g.check), ...due.filter((g) => g.check)]) {

@@ -2,8 +2,8 @@
 
 ## Target layout
 ```
-parity/     black-box HTTP tests (JUnit 5). Know a base URL and nothing else.
-legacy/     Java 8 WAR on WebLogic 12.2.1.4: JAX-RS, EJB, JPA, JNDI data source
+parity/     black-box HTTP tests (Node, no dependencies). Know a base URL and nothing else.
+legacy/     Java 8 WAR on WebLogic 14.1.1: JAX-RS, EJB, JPA, JNDI data source
 modern/     Java 21, Spring Boot, container image
 web/        React map, copied from marcelo-gps-demo. The same build serves both apps.
 k8s/        Kubernetes manifest for modern/
@@ -23,17 +23,20 @@ The .NET app in `marcelo-gps-demo` (:5080) is the first reference: the parity su
 **2. The legacy app uses what makes real ones hard to move.** Session beans, container transactions, a JNDI data source,
 `javax.*`, `weblogic.xml` and an outdated library with a published vulnerability. Java 8 with Spring Boot would skip all of that.
 
-**3. Leave WebLogic instead of upgrading it.** WebLogic 15.1.1 on Java 21 is a valid path, with OpenRewrite recipes from Oracle,
+**3. WebLogic 14.1.1 with Java 8, not 12.2.1.4.** The demo runs on a Mac. Oracle publishes 14.1.1 developer images with JDK 8 and lists ARM64 builds for
+its newer images; confirm the exact tag before relying on it. It's still Java EE 8 and `javax.*`, so the migration is the same.
+
+**4. Leave WebLogic instead of upgrading it.** WebLogic 15.1.1 on Java 21 is a valid path, with OpenRewrite recipes from Oracle,
 and it's the better choice when an app depends heavily on JMS, XA or T3, or when the deadline is close. This app needs none of those, so a container
 with no licence is simpler to run and scale. The cost is replacing EJB and JNDI by hand.
 
-**4. OpenRewrite for mechanical changes, Claude for the rest.** A recipe gives the same result every time and is cheap to review.
+**5. OpenRewrite for mechanical changes, Claude for the rest.** A recipe gives the same result every time and is cheap to review.
 Agents handle what needs judgement: EJB to Spring, transactions, configuration.
 
-**5. If WebLogic setup takes more than half a day, use TomEE.** The code stays Java EE; only the server changes. Say so in the demo.
+**6. If WebLogic setup takes more than half a day, use TomEE.** The code stays Java EE; only the server changes. Say so in the demo.
 
-## Contract, read from the .NET source
-M1 must confirm each of these against the running app before turning it into a test.
+## Contract
+Confirmed against the running .NET app. The tests in `parity/` are the authority; [parity.md](parity.md) says what "the same" means.
 
 | Method | Route | Success | Errors |
 |---|---|---|---|
@@ -46,11 +49,12 @@ M1 must confirm each of these against the running app before turning it into a t
 | GET | `/api/devices/{id}/positions?limit=50` | 200, newest received first | 400 outside 1 to 200, 404 |
 
 **Traps: likely to differ between .NET, JAX-RS and Spring**
-- `errorKind` in batch results is an enum that .NET probably writes as a number (0, 1, 2), not a name.
-- Timestamps: .NET writes up to 7 decimals and an offset. Java's defaults differ. Decide whether parity means same text or same instant.
+- `errorKind` in batch results is an enum written as a number (0 validation, 1 not found), not a name.
+- Timestamps: .NET writes up to 7 decimals and an offset. Java's defaults differ. Parity compares the instant.
 - "Latest" goes by `recordedAt`; the trail goes by order of arrival. Out-of-order positions show the difference.
-- An id that isn't a GUID doesn't match the .NET route, so the 404 may have an empty body. Spring and JAX-RS may answer 400.
+- An id that isn't a GUID doesn't match the .NET route, so it answers 404 with no body. Spring and JAX-RS may answer 400.
 - PUT checks the body before the id: a bad body on an unknown device is 400, not 404.
+- A position without `deviceId` is read as the all-zero id, so the answer is 404, not 400.
 - Null fields are present in the JSON, not left out.
 - Colour is stored in lower case; name and IMEI are trimmed.
 - One bad item in a batch doesn't reject the others, but a `null` item rejects the whole batch.

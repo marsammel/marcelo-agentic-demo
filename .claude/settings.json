@@ -5,6 +5,8 @@
       "Bash(node scripts/gates.mjs)",
       "Bash(node scripts/run.mjs *)",
       "Bash(node scripts/metrics.mjs)",
+      "Bash(node scripts/doctor.mjs)",
+      "Bash(node scripts/parity.mjs --url *)",
       "Bash(node --test *)",
       "Bash(git status *)",
       "Bash(git diff *)",

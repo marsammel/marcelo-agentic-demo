@@ -1,5 +1,5 @@
 {
-  "phase": 1,
+  "phase": 2,
   "base": "main",
   "phases": {
     "1": "Harness",
@@ -14,7 +14,7 @@
     { "name": "protected files", "from": 1, "check": "protected" },
     { "name": "no disabled tests", "from": 1, "check": "disabled-tests" },
     { "name": "acceptance evidence", "from": 1, "check": "evidence" },
-    { "name": "parity vs reference", "from": 2, "run": null },
+    { "name": "parity vs reference", "from": 2, "run": "node scripts/parity.mjs --label reference --url http://127.0.0.1:5099 --start \"dotnet run --project ../marcelo-gps-demo/src/backend/hosts/Gps.Host.Local -- --urls http://127.0.0.1:5099\"", "until": 2 },
     { "name": "legacy build and tests", "from": 3, "run": null },
     { "name": "parity vs legacy", "from": 3, "run": null },
     { "name": "modern build and tests", "from": 4, "run": null },

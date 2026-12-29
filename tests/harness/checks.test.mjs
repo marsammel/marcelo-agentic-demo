@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict'
-import { execFileSync, spawnSync } from 'node:child_process'
+import { execFileSync, spawn, spawnSync } from 'node:child_process'
+import { once } from 'node:events'
 import fs from 'node:fs'
+import http from 'node:http'
 import os from 'node:os'
 import path from 'node:path'
 import { test } from 'node:test'
@@ -53,6 +55,21 @@ test('protected files: catches a change made by any route, and a branch cannot l
 })
 
 const msg = (id, model, timestamp, usage) => JSON.stringify({ type: 'assistant', timestamp, message: { id, model, usage } })
+test('reports: names from the Node test runner are matched as written', (t) => {
+  const root = tmp(t)
+  put(root, 'parity/junit-reports/legacy.xml', '<testcase name="Health.returns_ok" time="0.1" classname="test"/>')
+  assert.equal(readReports(root).get('Health.returns_ok'), 'passed')
+})
+test('parity runner: fails when no app answers, and refuses to test a leftover process', async (t) => {
+  const server = http.createServer((_, res) => res.end('{}')).listen(0, '127.0.0.1')
+  await once(server, 'listening'); t.after(() => server.close())
+  const url = `http://127.0.0.1:${server.address().port}`
+  const run = async (...a) => { const p = spawn('node', [path.join(ROOT, 'scripts/parity.mjs'), ...a]); let err = ''; p.stderr.on('data', (d) => { err += d }); const [code] = await once(p, 'close'); return { code, err } }
+  const taken = await run('--url', url, '--start', 'node -e 0')
+  assert.equal(taken.code, 1); assert.match(taken.err, /already answers/)
+  const none = await run('--url', 'http://127.0.0.1:1')
+  assert.equal(none.code, 1); assert.match(none.err, /No healthy app/)
+})
 test('usage: counts the window once, prices cache tiers, and never prices an unknown model as zero', (t) => {
   const root = tmp(t), f = path.join(root, 's.jsonl')
   const u = { input_tokens: 1e6, output_tokens: 1e6, cache_read_input_tokens: 1e6, cache_creation_input_tokens: 2e6, cache_creation: { ephemeral_1h_input_tokens: 1e6 } }
@@ -89,4 +106,6 @@ test('gates: a due gate with no command fails, and a run cannot close without ga
   assert.match(run('metrics.mjs').stdout, /incomplete[\s\S]*0 \/ 1 \/ 2[\s\S]*0 of 1/)
   writeJson(path.join(root, 'gates.json'), { ...cfg, gates: [ok, { name: 'later', from: 1, run: null }] })
   assert.equal(run('gates.mjs').status, 1)
+  writeJson(path.join(root, 'gates.json'), { ...cfg, phase: 3, gates: [ok, { name: 'over', from: 2, until: 2, run: null }] })
+  assert.equal(run('gates.mjs').status, 0)
 })

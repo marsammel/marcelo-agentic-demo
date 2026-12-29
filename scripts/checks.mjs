@@ -39,7 +39,9 @@ export function readReports(root = ROOT) {
     for (const m of xml.matchAll(/<testcase\b([^>]*?)(\/>|>([\s\S]*?)<\/testcase>)/g)) {
       const attr = (n) => m[1].match(new RegExp(`(?:^|\\s)${n}="([^"]*)"`))?.[1] ?? ''
       const status = /<(failure|error)\b/.test(m[3] ?? '') ? 'failed' : /<skipped\b/.test(m[3] ?? '') ? 'skipped' : 'passed'
-      const key = `${attr('classname').split('.').at(-1)}.${attr('name').replace(/\(.*$/, '')}`
+      const name = attr('name').replace(/\(.*$/, '')
+      // Node reports every test under the class "test"; those names already look like Devices.create_…
+      const key = attr('classname') === 'test' ? name : `${attr('classname').split('.').at(-1)}.${name}`
       // The same test can run against several apps or parameters. The worst result wins.
       const rank = { passed: 0, skipped: 1, failed: 2 }
       if (!results.has(key) || rank[status] > rank[results.get(key)]) results.set(key, status)

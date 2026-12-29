@@ -27,6 +27,7 @@ Five small features are enough to choose what to try next, not to prove anything
 | Model edits `state.json` | Scripts write it | Saved totals hid the majors that reviews had found |
 | Rules in prompts | Constitution, each rule with what enforces it | Shows which rules are real and which rely on judgement |
 | Deny list for `git push` | Guard hook with tests | `git -C . push` matched an allow rule and no deny rule |
+| Tests judged only by a reviewer | `mutants.mjs` breaks the reference on purpose and checks that the suite notices | Measures whether tests can fail |
 | Missing pieces reported as SKIP | A due check without a command fails | Nothing goes missing quietly |
 | Independent adversarial review | **Kept** | The part that found real defects |
 | Human approves plan and merge | **Kept** | Accountability doesn't depend on model quality |
