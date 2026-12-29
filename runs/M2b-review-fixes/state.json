@@ -1,0 +1,78 @@
+{
+  "id": "M2b-review-fixes",
+  "title": "Fix what the M1 and M2 reviews found",
+  "outcome": "done",
+  "startedAt": "2026-12-29T18:21:54.569Z",
+  "closedAt": "2026-12-29T19:10:27.924Z",
+  "gates": [
+    {
+      "at": "2026-12-29T18:50:56.185Z",
+      "result": "PASS",
+      "failed": []
+    },
+    {
+      "at": "2026-12-29T19:08:50.908Z",
+      "result": "PASS",
+      "failed": []
+    }
+  ],
+  "reviews": [
+    {
+      "at": "2026-12-29T19:07:35.867Z",
+      "blocker": 0,
+      "major": 0,
+      "minor": 5
+    }
+  ],
+  "human": [
+    {
+      "at": "2026-12-29T18:49:42.772Z",
+      "checkpoint": "plan",
+      "decision": "approved",
+      "note": "yes, approve the M2b plan and build it"
+    },
+    {
+      "at": "2026-12-29T19:10:27.798Z",
+      "checkpoint": "merge",
+      "decision": "approved",
+      "note": "yes, approve the merge and create the tag"
+    }
+  ],
+  "usage": {
+    "complete": true,
+    "problems": [],
+    "cost": 1.7454,
+    "parts": [
+      {
+        "who": "main session",
+        "session": "297ea9dc-628d-4159-8494-12d79af6025d",
+        "byModel": {
+          "opus": {
+            "turns": 10,
+            "input": 26,
+            "write5m": 0,
+            "write1h": 18346,
+            "read": 1786117,
+            "output": 10907,
+            "cost": 0.7222354
+          }
+        }
+      },
+      {
+        "who": "subagent",
+        "session": "297ea9dc-628d-4159-8494-12d79af6025d",
+        "byModel": {
+          "opus": {
+            "turns": 12,
+            "input": 24,
+            "write5m": 108564,
+            "write1h": 0,
+            "read": 852840,
+            "output": 15486,
+            "cost": 1.023204
+          }
+        }
+      }
+    ]
+  }
+}

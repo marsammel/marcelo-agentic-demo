@@ -29,7 +29,8 @@ test('Devices.create_returns_the_device_and_its_location', async () => {
   assert.ok(Math.abs(instant(d.createdAt) - before) < 60_000)
   // Location may be relative or absolute; it has to lead to the device.
   assert.equal(new URL(res.headers.get('location'), BASE).pathname, `/api/devices/${d.id}`)
-  assert.deepEqual(ok(await get(`/api/devices/${d.id}`)), d)
+  const read = ok(await get(`/api/devices/${d.id}`))
+  assert.deepEqual({ ...read, createdAt: instant(read.createdAt) }, { ...d, createdAt: instant(d.createdAt) })
   assert.equal((await del(`/api/devices/${d.id}`)).status, 204)
 })
 test('Devices.create_normalizes_input', async () => {
@@ -68,6 +69,12 @@ test('Devices.writes_require_json_content_type', async () => {
   problem(await call('PUT', `/api/devices/${UNKNOWN}`, body, text), 415, BAD_TYPE)
   problem(await post(INGEST, '[]', text), 415, BAD_TYPE)
 })
+test('Devices.json_content_type_may_name_a_charset', async () => {
+  const type = { 'Content-Type': 'application/json;charset=utf-8' }
+  const d = await newDevice()
+  assert.equal(ok(await call('PUT', `/api/devices/${d.id}`, '{"name":"Ñ","color":"#1e88e5"}', type)).name, 'Ñ')
+  assert.equal((await post(INGEST, { deviceId: d.id, lat: 1, lng: 1 }, type)).status, 202)
+})
 test('Devices.duplicate_imei_conflicts', async () => {
   const imei = newImei(), a = await newDevice({ imei }), b = await newDevice()
   const detail = `IMEI ${imei} is already registered.`
@@ -86,7 +93,8 @@ test('Devices.update_replaces_fields_and_keeps_identity', async () => {
   const d = await newDevice({ imei: newImei() })
   const u = ok(await put(`/api/devices/${d.id}`, { name: ' New ', color: '#FFFFFF' }))
   assert.deepEqual({ ...u, createdAt: instant(u.createdAt) }, { id: d.id, name: 'New', imei: null, color: '#ffffff', createdAt: instant(d.createdAt) })
-  assert.deepEqual(ok(await get(`/api/devices/${d.id}`)), u)
+  const read = ok(await get(`/api/devices/${d.id}`))
+  assert.deepEqual({ ...read, createdAt: instant(read.createdAt) }, { ...u, createdAt: instant(u.createdAt) })
 })
 test('Devices.update_checks_the_body_before_the_id', async () => {
   problem(await put(`/api/devices/${UNKNOWN}`, '{bad'), 400, BAD_DEVICE)
@@ -100,6 +108,7 @@ test('Devices.unknown_id_is_not_found', async () => {
 })
 test('Devices.malformed_id_is_404_not_400', async () => {
   assert.equal((await get('/api/devices/not-a-guid')).status, 404)
+  assert.equal((await put('/api/devices/not-a-guid', { name: 'A', color: '#1e88e5' })).status, 404)
   assert.equal((await del('/api/devices/not-a-guid')).status, 404)
   assert.equal((await get('/api/devices/not-a-guid/positions')).status, 404)
 })
@@ -132,6 +141,9 @@ test('Ingest.optional_fields_default', async () => {
   assert.ok('speedKmh' in p && 'heading' in p, 'null fields must be present')
   assert.deepEqual([p.speedKmh, p.heading], [null, null])
   assert.equal(instant(p.recordedAt), instant(p.receivedAt), 'recordedAt defaults to the time of arrival')
+  assert.equal((await post(INGEST, { deviceId: d.id, lat: 0, lng: 0, speedKmh: null, heading: null, recordedAt: null })).status, 202, 'an explicit null is the same as leaving the field out')
+  const [q] = await trail(d.id)
+  assert.deepEqual([q.speedKmh, q.heading, instant(q.recordedAt)], [null, null, instant(q.receivedAt)])
 })
 test('Ingest.offsets_are_understood', async () => {
   const d = await newDevice()
@@ -164,6 +176,20 @@ test('Ingest.rejects_malformed_bodies', async () => {
     ['{"deviceId":"zzz","lat":1,"lng":1}', BAD_SHAPE], [`{"deviceId":"${UNKNOWN}","lat":"north","lng":1}`, BAD_SHAPE],
     ['[]', 'At least one position is required.'], ['[null]', 'Invalid position payload: array items must not be null.'],
   ]) problem(await post(INGEST, body), 400, detail)
+})
+test('Ingest.rejects_nulls_and_wrong_types_without_storing_anything', async () => {
+  const d = await newDevice(), good = { deviceId: d.id, lat: 1, lng: 1 }
+  for (const bad of [
+    { deviceId: null }, { lat: null }, { lng: null }, { lng: 'east' }, { speedKmh: 'fast' }, { heading: true },
+    { recordedAt: 'yesterday' }, { recordedAt: '' }, { recordedAt: 1767225600000 }, { recordedAt: '2025-02-30T06:00:00Z' },
+  ]) problem(await post(INGEST, { ...good, ...bad }), 400, BAD_SHAPE)
+  problem(await post(INGEST, JSON.stringify(good) + ' junk'), 400, 'Invalid position payload: body must be valid JSON.')
+  assert.deepEqual(await trail(d.id), [])
+})
+test('Ingest.checks_the_values_before_the_device', async () => {
+  const bad = { deviceId: UNKNOWN, lat: 91, lng: 0 }, error = 'lat must be between -90 and 90.'
+  problem(await post(INGEST, bad), 400, error)
+  assert.deepEqual(ok(await post(INGEST, [bad])).items, [{ index: 0, deviceId: UNKNOWN, accepted: false, errorKind: 0, error }])
 })
 test('Ingest.one_bad_item_does_not_reject_the_batch', async () => {
   const d = await newDevice()
@@ -253,4 +279,61 @@ test('Cors.only_the_web_app_origin_is_allowed', async () => {
   assert.match(good.headers.get('access-control-allow-headers').toLowerCase(), /content-type/)
   assert.equal((await preflight('http://evil.example')).headers.get('access-control-allow-origin'), null)
   assert.equal((await call('GET', '/api/devices', undefined, { Origin: 'http://localhost:5173' })).headers.get('access-control-allow-origin'), 'http://localhost:5173')
+})
+test('Cors.the_web_app_can_edit_and_delete', async () => {
+  for (const method of ['PUT', 'DELETE']) {
+    const res = await call('OPTIONS', `/api/devices/${UNKNOWN}`, undefined, { Origin: 'http://localhost:5173', 'Access-Control-Request-Method': method, 'Access-Control-Request-Headers': 'content-type' })
+    assert.ok(res.status === 200 || res.status === 204)
+    assert.equal(res.headers.get('access-control-allow-origin'), 'http://localhost:5173')
+    assert.match(res.headers.get('access-control-allow-methods'), new RegExp(`\\b${method}\\b`))
+  }
+})
+test('Cors.the_web_app_can_read_errors', async () => {
+  const Origin = 'http://localhost:5173', readable = (res) => assert.equal(res.headers.get('access-control-allow-origin'), Origin)
+  const missingDevice = await call('GET', `/api/devices/${UNKNOWN}`, undefined, { Origin })
+  problem(missingDevice, 404, missing(UNKNOWN)); readable(missingDevice)
+  const invalid = await call('POST', '/api/devices', '{bad', { Origin })
+  problem(invalid, 400, BAD_DEVICE); readable(invalid)
+})
+
+// ---- Simultaneous requests ----
+const rounds = (n, run) => Promise.all(Array.from({ length: n }, run))
+const full = (d, extra = {}) => Array.from({ length: 100 }, () => ({ deviceId: d.id, lat: 1, lng: 1, ...extra }))
+test('Parallel.batches_naming_devices_in_any_order_all_succeed', async () => {
+  const a = await newDevice(), b = await newDevice()
+  for (const d of [a, a, b, b]) ok(await post(INGEST, full(d)))
+  const few = (d) => full(d).slice(0, 5)
+  for (let k = 0; k < 8; k++) {
+    const all = await rounds(6, (_, i) => post(INGEST, i % 2 ? [...few(a), ...few(b)] : [...few(b), ...few(a)]))
+    assert.deepEqual(all.map((r) => ok(r).accepted), Array(6).fill(10))
+  }
+})
+test('Parallel.batches_keep_only_the_last_200_positions', async () => {
+  for (let k = 0; k < 8; k++) {
+    const d = await newDevice()
+    ok(await post(INGEST, full(d, { lat: 9, recordedAt: at(60) })))
+    for (const r of await rounds(3, () => post(INGEST, full(d, { recordedAt: at(1) })))) ok(r)
+    assert.equal((await latest(d.id))[0].lat, 1, 'the first 100 have left the history')
+  }
+})
+test('Parallel.a_device_can_be_deleted_while_it_reports', async () => {
+  for (let k = 0; k < 20; k++) {
+    const d = await newDevice()
+    ok(await post(INGEST, full(d))); ok(await post(INGEST, full(d)))
+    const reports = rounds(3, () => post(INGEST, full(d).slice(0, 3)))
+    await new Promise((r) => setTimeout(r, k % 10))
+    assert.equal((await del(`/api/devices/${d.id}`)).status, 204)
+    for (const r of await reports) ok(r)
+    problem(await get(`/api/devices/${d.id}`), 404, missing(d.id))
+    assert.deepEqual(await latest(d.id), [])
+  }
+})
+test('Parallel.a_lost_race_with_a_delete_is_not_a_server_error', async () => {
+  for (let k = 0; k < 20; k++) {
+    const d = await newDevice(), e = await newDevice()
+    const both = await rounds(2, () => del(`/api/devices/${d.id}`))
+    assert.ok(both.some((r) => r.status === 204)); for (const r of both) if (r.status !== 204) problem(r, 404, missing(d.id))
+    const [u, x] = await Promise.all([put(`/api/devices/${e.id}`, { name: 'New', color: '#1e88e5' }), del(`/api/devices/${e.id}`)])
+    assert.equal(x.status, 204); if (u.status !== 200) problem(u, 404, missing(e.id))
+  }
 })
