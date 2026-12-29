@@ -7,5 +7,7 @@ Findings are the sum of what every review reported, so one that survives two rev
 | Run | Outcome | Main session | Subagents | Minutes | Failed gate runs | Reviews | Found: blocker / major / minor |
 |---|---|---|---|---|---|---|---|
 | M2b-review-fixes | done | $0.72 | $1.02 | 49 | 0 of 2 | 1 | 0 / 0 / 5 |
+| M3a-java-21 | blocked | $1.34 | $2.07 | 18 | 0 of 0 | 0 | 0 / 0 / 0 |
+| M3a-java-21-build | done | $1.89 | $2.33 | 52 | 0 of 4 | 3 | 3 / 0 / 5 |
 
-**Total, complete runs only (1 of 1):** $1.75
+**Total, complete runs only (3 of 3):** $9.38
