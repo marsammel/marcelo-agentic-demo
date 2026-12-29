@@ -15,9 +15,9 @@
 
   <dependencies>
     <dependency>
-      <groupId>javax</groupId>
-      <artifactId>javaee-api</artifactId>
-      <version>8.0</version>
+      <groupId>jakarta.platform</groupId>
+      <artifactId>jakarta.jakartaee-api</artifactId>
+      <version>11.0.0</version>
       <scope>provided</scope>
     </dependency>
     <!-- Outdated on purpose: CVE-2024-47554, fixed in 2.14.0. See docs/architecture.md. -->
@@ -34,9 +34,9 @@
     </dependency>
     <!-- The server provides JSON-P at run time. Unit tests need their own copy. -->
     <dependency>
-      <groupId>org.glassfish</groupId>
-      <artifactId>javax.json</artifactId>
-      <version>1.1.4</version>
+      <groupId>org.eclipse.parsson</groupId>
+      <artifactId>parsson</artifactId>
+      <version>1.1.9</version>
       <scope>test</scope>
     </dependency>
   </dependencies>
