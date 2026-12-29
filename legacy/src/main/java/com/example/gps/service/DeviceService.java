@@ -11,6 +11,7 @@ import javax.ejb.Stateless;
 import javax.ejb.TransactionAttribute;
 import javax.ejb.TransactionAttributeType;
 import javax.persistence.EntityManager;
+import javax.persistence.LockModeType;
 import javax.persistence.PersistenceContext;
 import javax.persistence.PersistenceException;
 
@@ -38,6 +39,21 @@ public class DeviceService {
         return found.get(0);
     }
 
+    /**
+     * Finds a device and locks it until the transaction ends. Everything that changes a device or its positions starts here,
+     * so those changes happen one at a time. Whoever needs several devices must lock them in id order, or two requests can deadlock.
+     */
+    private Device lock(String id) throws ServiceException {
+        List<Device> found = em.createNamedQuery("Device.byId", Device.class)
+            .setParameter("id", id)
+            .setLockMode(LockModeType.PESSIMISTIC_WRITE)
+            .getResultList();
+        if (found.isEmpty()) {
+            throw ServiceException.deviceNotFound(id);
+        }
+        return found.get(0);
+    }
+
     public Device create(String name, String color, String imei) throws ServiceException {
         validate(name, color, imei);
         Device device = new Device(UUID.randomUUID().toString(), new Date());
@@ -49,14 +65,14 @@ public class DeviceService {
 
     public Device update(String id, String name, String color, String imei) throws ServiceException {
         validate(name, color, imei);
-        Device device = get(id);
+        Device device = lock(id);
         apply(device, name, color, imei);
         flush(device);
         return device;
     }
 
     public void delete(String id) throws ServiceException {
-        Device device = get(id);
+        Device device = lock(id);
         em.createNamedQuery("Position.deleteByDevice").setParameter("device", device).executeUpdate();
         em.remove(device);
     }
