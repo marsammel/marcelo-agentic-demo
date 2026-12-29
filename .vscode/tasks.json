@@ -1,0 +1,115 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Demo: start",
+      "detail": "Builds and starts everything, and waits until it is ready",
+      "type": "shell",
+      "command": "docker compose up --build -d --wait",
+      "problemMatcher": [],
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated",
+        "clear": true
+      },
+      "group": {
+        "kind": "build",
+        "isDefault": true
+      }
+    },
+    {
+      "label": "Demo: open the map",
+      "detail": "Opens http://localhost:5173",
+      "type": "shell",
+      "command": "xdg-open http://localhost:5173",
+      "problemMatcher": [],
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated",
+        "clear": true
+      },
+      "osx": {
+        "command": "open http://localhost:5173"
+      },
+      "windows": {
+        "command": "Start-Process http://localhost:5173"
+      }
+    },
+    {
+      "label": "Demo: watch the simulator",
+      "detail": "Shows positions being sent",
+      "type": "shell",
+      "command": "docker compose logs -f --tail 5 simulator",
+      "problemMatcher": [],
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated",
+        "clear": true
+      }
+    },
+    {
+      "label": "Demo: stop and reset",
+      "detail": "Stops everything and deletes the demo data",
+      "type": "shell",
+      "command": "docker compose down -v",
+      "problemMatcher": [],
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated",
+        "clear": true
+      }
+    },
+    {
+      "label": "Check: same behaviour (legacy)",
+      "detail": "Runs the parity suite against the running legacy app",
+      "type": "shell",
+      "command": "node scripts/parity.mjs --label legacy --url http://localhost:7001",
+      "problemMatcher": [],
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated",
+        "clear": true
+      },
+      "group": {
+        "kind": "test",
+        "isDefault": true
+      }
+    },
+    {
+      "label": "Check: all gates",
+      "detail": "Everything due in the current phase",
+      "type": "shell",
+      "command": "node scripts/gates.mjs",
+      "problemMatcher": [],
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated",
+        "clear": true
+      }
+    },
+    {
+      "label": "Check: the guard blocks a push",
+      "detail": "The guardrail tests",
+      "type": "shell",
+      "command": "node --test --test-reporter=spec tests/harness/guard.test.mjs",
+      "problemMatcher": [],
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated",
+        "clear": true
+      }
+    },
+    {
+      "label": "Check: is this computer ready?",
+      "detail": "Read-only",
+      "type": "shell",
+      "command": "node scripts/doctor.mjs",
+      "problemMatcher": [],
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated",
+        "clear": true
+      }
+    }
+  ]
+}

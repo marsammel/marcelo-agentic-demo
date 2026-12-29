@@ -26,6 +26,19 @@ Then open <http://localhost:5173>.
 
 The WAR hasn't been tried on WebLogic yet. Setting up the server is a separate step once the image is here.
 
+**5. VS Code.** Open the repo and accept the recommended extensions. Everything has a task: **Terminal > Run Task…**
+`Cmd+Shift+B` (`Ctrl+Shift+B` on Windows) starts the demo.
+
+The JDKs are only for the editor; the apps run without them. Without JDK 8, VS Code marks a false error in `JsonBody.java`, on a class that Java 11 removed.
+On a Mac: `brew install --cask zulu@8 zulu@21` (Temurin has no Java 8 build for Apple chips). Check the paths with `/usr/libexec/java_home -V`
+and add them to your **user** settings, because they differ on each computer:
+```json
+"java.configuration.runtimes": [
+  { "name": "JavaSE-1.8", "path": "/Library/Java/JavaVirtualMachines/zulu-8.jdk/Contents/Home" },
+  { "name": "JavaSE-21", "path": "/Library/Java/JavaVirtualMachines/zulu-21.jdk/Contents/Home" }
+]
+```
+
 ## Showing the agent without Claude on the Mac
 The harness, its tests and the run folders need only Node. For the live part, record a full run on the Windows PC:
 the plan checkpoint, a gate failing, the reviewer finding something, the guard blocking a push, the final approval.

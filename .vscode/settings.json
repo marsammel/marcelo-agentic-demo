@@ -1,0 +1,8 @@
+{
+  "files.eol": "\n",
+  "files.exclude": { "**/target": true, "**/junit-reports": true },
+  "search.exclude": { "**/node_modules": true, "**/dist": true, "**/package-lock.json": true },
+  "java.configuration.updateBuildConfiguration": "automatic",
+  "java.compile.nullAnalysis.mode": "disabled",
+  "npm.autoDetect": "off"
+}
