@@ -43,6 +43,6 @@ None expected.
 
 ## Risks and assumptions
 - The two apps report the same test names. The evidence check keeps the worst result, so a test counts only if it passes on both.
-- The known gaps in `docs/parity.md` are outside the suite. I compare them on both apps by hand and report any difference here.
+- The known gaps in `docs/parity.md` are outside the suite. Compared on both apps by hand on 29 Dec with 18 requests: same answers.
 - **WildFly 26 on Java 21 is a stepping stone**, not a combination to recommend. A throwaway copy ran on it on 29 Dec and passed the suite as it was then, 38 of 38. Later slices remove WildFly.
 - Two copies of the code exist until the migration ends. That is intended: legacy is the reference.

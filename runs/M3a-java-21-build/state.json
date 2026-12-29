@@ -4,7 +4,13 @@
   "outcome": "running",
   "startedAt": "2026-12-29T19:12:45.718Z",
   "closedAt": null,
-  "gates": [],
+  "gates": [
+    {
+      "at": "2026-12-29T19:15:37.763Z",
+      "result": "PASS",
+      "failed": []
+    }
+  ],
   "reviews": [],
   "human": [
     {
