@@ -5,7 +5,7 @@ One test suite judges both. Claude does most of the work inside a harness that c
 
 I built the legacy app for this demo. It isn't a production system.
 
-**Status:** phase 1 of 6. The harness works and has tests. The applications don't exist yet; see the [backlog](backlog/README.md).
+**Status:** phase 2 of 6. The harness and the parity suite work. The Java applications don't exist yet; see the [backlog](backlog/README.md).
 
 ## Where to look
 | Question | File |
@@ -15,22 +15,25 @@ I built the legacy app for this demo. It isn't a production system.
 | What stops it from doing damage? | [`guard.mjs`](.claude/hooks/guard.mjs) and [its tests](tests/harness/guard.test.mjs) |
 | How is "done" decided? | [`gates.json`](gates.json), [`gates.mjs`](scripts/gates.mjs) |
 | Why is it simpler than the .NET version? | [`docs/harness.md`](docs/harness.md) |
+| How do you know both apps behave the same? | [`docs/parity.md`](docs/parity.md), [`docs/parity-proof.md`](docs/parity-proof.md) |
 | What did it cost? | [`docs/metrics.md`](docs/metrics.md) |
 | How are the apps built? | [`docs/architecture.md`](docs/architecture.md) |
 
 ## Use it
-Needs Node 22, Git and Claude Code. Later phases add JDK 8, JDK 21, Maven and Docker.
+Needs Node 22, Git, Claude Code and a container engine such as Rancher Desktop: see [`docs/mac-setup.md`](docs/mac-setup.md).
+In phase 2 the gates also need the .NET 10 SDK and `marcelo-gps-demo` next to this repo.
 
-```powershell
-node scripts/gates.mjs          # check that everything passes
+```sh
+node scripts/doctor.mjs         # is this computer ready?
+node scripts/gates.mjs          # does everything pass?
 claude
-> /marcelo-java-delivery M1
+> /marcelo-java-delivery M2
 ```
 
 **Changing a protected file** (you, not Claude): edit it yourself, or let Claude do it in a session that you unlock:
 
-```powershell
-$env:GUARD_UNLOCK = 'harness'; claude      # or 'parity', 'legacy', or several with commas
-Remove-Item Env:GUARD_UNLOCK               # when you finish
+```sh
+GUARD_UNLOCK=harness claude                # Mac. Or parity, legacy, or several with commas
+$env:GUARD_UNLOCK = 'harness'; claude      # Windows. Afterwards: Remove-Item Env:GUARD_UNLOCK
 ```
-Run the gates in that same terminal, or the protected-files check will fail, as it should.
+Run the gates with the same setting, or the protected-files check will fail, as it should.

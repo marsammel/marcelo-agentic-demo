@@ -10,3 +10,4 @@ dist/
 .claude/settings.local.json
 runs/.active
 runs/.sessions.json
+junit-reports/
