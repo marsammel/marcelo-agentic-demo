@@ -39,10 +39,12 @@ AC-2 names tests from each area; the `parity vs modern` gate requires all 47.
 | AC-4 | `JsonBodyTest.rejects_the_same_dates_as_java_8` |
 
 ## Behaviour differences
-None expected.
+I expected none. The first review found three, all from the JDK and not from our code. They are entries 1 to 3 in `docs/differences.md`, approved by the human:
+the order of names in some rare scripts, the depth at which nested JSON fails, and the text of some very large or small numbers.
 
 ## Risks and assumptions
 - The two apps report the same test names. The evidence check keeps the worst result, so a test counts only if it passes on both.
 - The known gaps in `docs/parity.md` are outside the suite. Compared on both apps by hand on 29 Dec with 18 requests: same answers.
+  The review then found that nested JSON fails at a different depth: entry 2 in `docs/differences.md`.
 - **WildFly 26 on Java 21 is a stepping stone**, not a combination to recommend. A throwaway copy ran on it on 29 Dec and passed the suite as it was then, 38 of 38. Later slices remove WildFly.
 - Two copies of the code exist until the migration ends. That is intended: legacy is the reference.
