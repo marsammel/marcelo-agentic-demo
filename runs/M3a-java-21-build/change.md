@@ -39,8 +39,9 @@ AC-2 names tests from each area; the `parity vs modern` gate requires all 47.
 | AC-4 | `JsonBodyTest.rejects_the_same_dates_as_java_8` |
 
 ## Behaviour differences
-I expected none. The first review found three, all from the JDK and not from our code. They are entries 1 to 3 in `docs/differences.md`, approved by the human:
-the order of names in some rare scripts, the depth at which nested JSON fails, and the text of some very large or small numbers.
+I expected none. The reviews found four, all from the JDK and not from our code. They are entries 1 to 4 in `docs/differences.md`, approved by the human:
+the order of names with certain rare letters, the depth at which nested JSON fails, the text of some very large or small numbers, and numbers with
+an exponent just above 2147483647.
 
 ## Risks and assumptions
 - The two apps report the same test names. The evidence check keeps the worst result, so a test counts only if it passes on both.

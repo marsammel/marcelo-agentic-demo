@@ -14,11 +14,22 @@
       "at": "2026-12-29T19:25:04.634Z",
       "result": "PASS",
       "failed": []
+    },
+    {
+      "at": "2026-12-29T19:33:32.774Z",
+      "result": "PASS",
+      "failed": []
     }
   ],
   "reviews": [
     {
       "at": "2026-12-29T19:22:37.357Z",
+      "blocker": 1,
+      "major": 0,
+      "minor": 2
+    },
+    {
+      "at": "2026-12-29T19:29:33.611Z",
       "blocker": 1,
       "major": 0,
       "minor": 2
@@ -30,6 +41,12 @@
       "checkpoint": "plan",
       "decision": "approved",
       "note": "yes, approve the M3a plan and build it"
+    },
+    {
+      "at": "2026-12-29T19:32:42.609Z",
+      "checkpoint": "plan",
+      "decision": "approved",
+      "note": "Differences 1 to 3: \"tes\" (yes). Corrected entry 1 and new entry 4: \"yes (continue, you should not be stopping for questions like this, only for human gates in planning and at pr level)\""
     }
   ],
   "usage": null
