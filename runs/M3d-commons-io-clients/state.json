@@ -13,7 +13,14 @@
       "failed": []
     }
   ],
-  "reviews": [],
+  "reviews": [
+    {
+      "at": "2026-12-30T04:40:29.170Z",
+      "blocker": 0,
+      "major": 0,
+      "minor": 3
+    }
+  ],
   "human": [
     {
       "askedAt": "2026-12-30T04:28:43.249Z",

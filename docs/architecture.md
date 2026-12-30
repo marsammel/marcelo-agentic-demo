@@ -38,8 +38,9 @@ Agents handle what needs judgement: EJB to Spring, transactions, configuration.
 downloads without an account, so the demo never depends on a licence. The WAR already has a `weblogic.xml`, but **it hasn't been deployed on WebLogic yet**.
 Until it has, say WildFly.
 
-**7. The outdated library is commons-io 2.11.0** (CVE-2024-47554, fixed in 2.14.0). The flaw is in `XmlStreamReader`; the app only calls `IOUtils`.
+**7. The outdated library is commons-io 2.11.0** (CVE-2024-47554, fixed in 2.14.0). The flaw is in `XmlStreamReader`, which neither app calls.
 So a scanner flags it, but the app isn't exploitable through it: upgrade it, and explain why it isn't an emergency.
+`modern/` is on 2.22.0 since M3d. `legacy/` is frozen and keeps 2.11.0, as the "before".
 
 **8. `modern/` is Spring Boot 4.2 on a plain Java 21 image, with no application server.** It keeps the hand-written JSON code and Parsson, so the wire
 format doesn't move, and rolls back on any exception, as one global rule.
