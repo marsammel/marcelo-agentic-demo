@@ -1,0 +1,32 @@
+spring:
+  datasource:
+    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/gps
+    username: ${DB_USER:gps}
+    password: ${DB_PASSWORD:gps}
+    hikari:
+      minimum-idle: 2
+      maximum-pool-size: 20
+      connection-timeout: 10000 # milliseconds
+  jpa:
+    open-in-view: false # without it, a missing JOIN FETCH hides itself
+    hibernate:
+      ddl-auto: none
+  web:
+    resources:
+      add-mappings: false # the app serves no static files
+  mvc:
+    formcontent:
+      filter:
+        enabled: false # without it, a form-encoded PUT, PATCH or DELETE is read whole, with no size limit
+  servlet:
+    multipart:
+      enabled: false # without it, a bad multipart body isn't 415
+  autoconfigure:
+    exclude: org.springframework.boot.webmvc.autoconfigure.error.ErrorMvcAutoConfiguration # no /error page
+
+server:
+  max-http-request-header-size: 64KB # legacy accepted headers up to 60,000 bytes
+
+gps:
+  cors:
+    origins: http://localhost:5173

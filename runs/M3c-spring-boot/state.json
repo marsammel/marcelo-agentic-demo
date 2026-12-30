@@ -1,0 +1,574 @@
+{
+  "id": "M3c-spring-boot",
+  "title": "EJB, JAX-RS and JNDI to Spring Boot",
+  "outcome": "done",
+  "startedAt": "2026-12-29T22:59:38.473Z",
+  "closedAt": "2026-12-30T04:22:32.936Z",
+  "pipeline": "agent team",
+  "windows": [],
+  "gates": [
+    {
+      "at": "2026-12-30T00:27:42.717Z",
+      "result": "PASS",
+      "failed": []
+    },
+    {
+      "at": "2026-12-30T00:44:23.478Z",
+      "result": "PASS",
+      "failed": []
+    },
+    {
+      "at": "2026-12-30T00:53:30.655Z",
+      "result": "PASS",
+      "failed": []
+    }
+  ],
+  "reviews": [
+    {
+      "at": "2026-12-30T00:39:23.221Z",
+      "blocker": 0,
+      "major": 1,
+      "minor": 8
+    },
+    {
+      "at": "2026-12-30T00:52:27.142Z",
+      "blocker": 0,
+      "major": 0,
+      "minor": 3
+    }
+  ],
+  "human": [
+    {
+      "askedAt": "2026-12-29T23:05:55.642Z",
+      "at": "2026-12-30T00:01:23.940Z",
+      "checkpoint": "plan",
+      "decision": "approved",
+      "note": "yes"
+    },
+    {
+      "askedAt": "2026-12-30T00:53:30.744Z",
+      "at": "2026-12-30T04:22:18.384Z",
+      "checkpoint": "merge",
+      "decision": "approved",
+      "note": "yes"
+    }
+  ],
+  "usage": {
+    "complete": true,
+    "problems": [],
+    "cost": 7.7092,
+    "parts": [
+      {
+        "who": "main session",
+        "session": "6fc42be0-102c-46fb-a763-f852f0f3abc1",
+        "byModel": {
+          "sonnet": {
+            "turns": 45,
+            "input": 94,
+            "write5m": 0,
+            "write1h": 149581,
+            "read": 8347750,
+            "output": 29321,
+            "cost": 1.7264970000000002
+          }
+        }
+      },
+      {
+        "who": "subagent",
+        "session": "6fc42be0-102c-46fb-a763-f852f0f3abc1",
+        "byModel": {
+          "haiku": {
+            "turns": 10,
+            "input": 20,
+            "write5m": 50615,
+            "write1h": 0,
+            "read": 267389,
+            "output": 21414,
+            "cost": 0.019709765
+          }
+        }
+      },
+      {
+        "who": "subagent",
+        "session": "6fc42be0-102c-46fb-a763-f852f0f3abc1",
+        "byModel": {
+          "opus": {
+            "turns": 10,
+            "input": 20,
+            "write5m": 112390,
+            "write1h": 0,
+            "read": 666184,
+            "output": 14981,
+            "cost": 0.9948868
+          }
+        }
+      },
+      {
+        "who": "subagent",
+        "session": "6fc42be0-102c-46fb-a763-f852f0f3abc1",
+        "byModel": {
+          "haiku": {
+            "turns": 27,
+            "input": 54,
+            "write5m": 93929,
+            "write1h": 0,
+            "read": 1298189,
+            "output": 24314,
+            "cost": 0.036885415
+          },
+          "haiku-long": {
+            "turns": 24,
+            "input": 48,
+            "write5m": 38470,
+            "write1h": 0,
+            "read": 2821606,
+            "output": 29901,
+            "cost": 0.23990055
+          }
+        }
+      },
+      {
+        "who": "subagent",
+        "session": "6fc42be0-102c-46fb-a763-f852f0f3abc1",
+        "byModel": {
+          "haiku": {
+            "turns": 19,
+            "input": 38,
+            "write5m": 35371,
+            "write1h": 0,
+            "read": 500925,
+            "output": 8140,
+            "cost": 0.013504425
+          }
+        }
+      },
+      {
+        "who": "subagent",
+        "session": "6fc42be0-102c-46fb-a763-f852f0f3abc1",
+        "byModel": {
+          "opus": {
+            "turns": 7,
+            "input": 14,
+            "write5m": 121289,
+            "write1h": 0,
+            "read": 426994,
+            "output": 29335,
+            "cost": 1.2785997999999998
+          }
+        }
+      },
+      {
+        "who": "subagent",
+        "session": "6fc42be0-102c-46fb-a763-f852f0f3abc1",
+        "byModel": {
+          "haiku": {
+            "turns": 14,
+            "input": 28,
+            "write5m": 41033,
+            "write1h": 0,
+            "read": 484679,
+            "output": 11043,
+            "cost": 0.015500215
+          }
+        }
+      },
+      {
+        "who": "subagent",
+        "session": "6fc42be0-102c-46fb-a763-f852f0f3abc1",
+        "byModel": {
+          "opus": {
+            "turns": 10,
+            "input": 20,
+            "write5m": 94759,
+            "write1h": 0,
+            "read": 515241,
+            "output": 14024,
+            "cost": 0.8574031999999999
+          }
+        }
+      },
+      {
+        "who": "subagent",
+        "session": "6fc42be0-102c-46fb-a763-f852f0f3abc1",
+        "byModel": {
+          "haiku": {
+            "turns": 14,
+            "input": 28,
+            "write5m": 68434,
+            "write1h": 0,
+            "read": 586285,
+            "output": 20506,
+            "cost": 0.024672899999999998
+          }
+        }
+      },
+      {
+        "who": "subagent",
+        "session": "6fc42be0-102c-46fb-a763-f852f0f3abc1",
+        "byModel": {
+          "sonnet": {
+            "turns": 16,
+            "input": 34,
+            "write5m": 126117,
+            "write1h": 0,
+            "read": 1166033,
+            "output": 33811,
+            "cost": 0.7700738000000001
+          }
+        }
+      },
+      {
+        "who": "subagent",
+        "session": "6fc42be0-102c-46fb-a763-f852f0f3abc1",
+        "byModel": {
+          "sonnet": {
+            "turns": 11,
+            "input": 22,
+            "write5m": 48331,
+            "write1h": 0,
+            "read": 338133,
+            "output": 11394,
+            "cost": 0.2686248
+          }
+        }
+      },
+      {
+        "who": "subagent",
+        "session": "6fc42be0-102c-46fb-a763-f852f0f3abc1",
+        "byModel": {
+          "haiku": {
+            "turns": 3,
+            "input": 6,
+            "write5m": 68363,
+            "write1h": 0,
+            "read": 47005,
+            "output": 3821,
+            "cost": 0.010926525
+          }
+        }
+      },
+      {
+        "who": "subagent",
+        "session": "6fc42be0-102c-46fb-a763-f852f0f3abc1",
+        "byModel": {
+          "haiku": {
+            "turns": 18,
+            "input": 36,
+            "write5m": 89601,
+            "write1h": 0,
+            "read": 1150558,
+            "output": 43727,
+            "cost": 0.04457280499999999
+          }
+        }
+      },
+      {
+        "who": "subagent",
+        "session": "6fc42be0-102c-46fb-a763-f852f0f3abc1",
+        "byModel": {
+          "haiku": {
+            "turns": 32,
+            "input": 70,
+            "write5m": 75096,
+            "write1h": 0,
+            "read": 1595113,
+            "output": 37369,
+            "cost": 0.04402963
+          }
+        }
+      },
+      {
+        "who": "subagent",
+        "session": "6fc42be0-102c-46fb-a763-f852f0f3abc1",
+        "byModel": {
+          "opus": {
+            "turns": 18,
+            "input": 36,
+            "write5m": 125348,
+            "write1h": 0,
+            "read": 1433046,
+            "output": 21448,
+            "cost": 1.3424532000000005
+          }
+        }
+      },
+      {
+        "who": "subagent",
+        "session": "6fc42be0-102c-46fb-a763-f852f0f3abc1",
+        "byModel": {
+          "haiku": {
+            "turns": 11,
+            "input": 22,
+            "write5m": 57753,
+            "write1h": 0,
+            "read": 307508,
+            "output": 21303,
+            "cost": 0.020947905000000003
+          }
+        }
+      }
+    ],
+    "dispatches": [
+      {
+        "agent": "orchestrator",
+        "task": null,
+        "model": "sonnet",
+        "startedAt": "2026-12-29T22:59:38.517Z",
+        "endedAt": "2026-12-29T23:09:01.484Z",
+        "seconds": 563,
+        "turns": 8,
+        "tools": 8,
+        "tokensIn": 1287182,
+        "tokensOut": 3597,
+        "cost": 0.2369
+      },
+      {
+        "agent": "scout",
+        "task": "domain-service",
+        "model": "haiku",
+        "startedAt": "2026-12-29T22:59:46.259Z",
+        "endedAt": "2026-12-29T23:01:15.460Z",
+        "seconds": 89,
+        "turns": 10,
+        "tools": 24,
+        "tokensIn": 318024,
+        "tokensOut": 21414,
+        "cost": 0.0197
+      },
+      {
+        "agent": "scout",
+        "task": "web",
+        "model": "haiku",
+        "startedAt": "2026-12-29T22:59:46.272Z",
+        "endedAt": "2026-12-29T23:01:19.007Z",
+        "seconds": 93,
+        "turns": 11,
+        "tools": 34,
+        "tokensIn": 365283,
+        "tokensOut": 21303,
+        "cost": 0.0209
+      },
+      {
+        "agent": "scout",
+        "task": "build",
+        "model": "haiku",
+        "startedAt": "2026-12-29T22:59:46.285Z",
+        "endedAt": "2026-12-29T23:01:09.961Z",
+        "seconds": 84,
+        "turns": 14,
+        "tools": 41,
+        "tokensIn": 654747,
+        "tokensOut": 20506,
+        "cost": 0.0247
+      },
+      {
+        "agent": "web-fetch",
+        "task": "Check Spring Boot official versions",
+        "model": "haiku",
+        "startedAt": "2026-12-29T23:01:13.188Z",
+        "endedAt": "2026-12-29T23:01:46.804Z",
+        "seconds": 34,
+        "turns": 3,
+        "tools": 4,
+        "tokensIn": 115374,
+        "tokensOut": 3821,
+        "cost": 0.0109
+      },
+      {
+        "agent": "architect",
+        "task": "plan",
+        "model": "opus",
+        "startedAt": "2026-12-29T23:01:52.737Z",
+        "endedAt": "2026-12-29T23:05:50.826Z",
+        "seconds": 238,
+        "turns": 7,
+        "tools": 55,
+        "tokensIn": 548297,
+        "tokensOut": 29335,
+        "cost": 1.2786
+      },
+      {
+        "agent": "orchestrator",
+        "task": null,
+        "model": "sonnet",
+        "startedAt": "2026-12-30T00:01:20.347Z",
+        "endedAt": "2026-12-30T00:14:09.096Z",
+        "seconds": 769,
+        "turns": 16,
+        "tools": 15,
+        "tokensIn": 2961388,
+        "tokensOut": 6355,
+        "cost": 0.4816
+      },
+      {
+        "agent": "test-writer",
+        "task": "T1",
+        "model": "sonnet",
+        "startedAt": "2026-12-30T00:01:27.769Z",
+        "endedAt": "2026-12-30T00:07:34.918Z",
+        "seconds": 367,
+        "turns": 16,
+        "tools": 28,
+        "tokensIn": 1292184,
+        "tokensOut": 33811,
+        "cost": 0.7701
+      },
+      {
+        "agent": "implementer",
+        "task": "T2",
+        "model": "haiku",
+        "startedAt": "2026-12-30T00:07:41.524Z",
+        "endedAt": "2026-12-30T00:11:58.075Z",
+        "seconds": 257,
+        "turns": 32,
+        "tools": 33,
+        "tokensIn": 1670279,
+        "tokensOut": 37369,
+        "cost": 0.044
+      },
+      {
+        "agent": "implementer",
+        "task": "T3",
+        "model": "haiku",
+        "startedAt": "2026-12-30T00:12:08.024Z",
+        "endedAt": "2026-12-30T00:14:07.447Z",
+        "seconds": 119,
+        "turns": 14,
+        "tools": 23,
+        "tokensIn": 525740,
+        "tokensOut": 11043,
+        "cost": 0.0155
+      },
+      {
+        "agent": "implementer",
+        "task": "T4",
+        "model": "haiku",
+        "startedAt": "2026-12-30T00:12:08.035Z",
+        "endedAt": "2026-12-30T00:16:50.243Z",
+        "seconds": 282,
+        "turns": 18,
+        "tools": 25,
+        "tokensIn": 1240195,
+        "tokensOut": 43727,
+        "cost": 0.0446
+      },
+      {
+        "agent": "orchestrator",
+        "task": null,
+        "model": "sonnet",
+        "startedAt": "2026-12-30T00:14:09.120Z",
+        "endedAt": "2026-12-30T00:40:57.874Z",
+        "seconds": 1609,
+        "turns": 11,
+        "tools": 12,
+        "tokensIn": 2361876,
+        "tokensOut": 9493,
+        "cost": 0.4387
+      },
+      {
+        "agent": "implementer",
+        "task": "T5",
+        "model": "haiku",
+        "startedAt": "2026-12-30T00:16:56.257Z",
+        "endedAt": "2026-12-30T00:26:36.684Z",
+        "seconds": 580,
+        "turns": 51,
+        "tools": 63,
+        "tokensIn": 4252296,
+        "tokensOut": 54215,
+        "cost": 0.2768
+      },
+      {
+        "agent": "reviewer",
+        "task": "behaviour",
+        "model": "opus",
+        "startedAt": "2026-12-30T00:27:46.829Z",
+        "endedAt": "2026-12-30T00:38:58.546Z",
+        "seconds": 672,
+        "turns": 18,
+        "tools": 27,
+        "tokensIn": 1558430,
+        "tokensOut": 21448,
+        "cost": 1.3425
+      },
+      {
+        "agent": "reviewer",
+        "task": "security",
+        "model": "opus",
+        "startedAt": "2026-12-30T00:27:46.841Z",
+        "endedAt": "2026-12-30T00:31:06.710Z",
+        "seconds": 200,
+        "turns": 10,
+        "tools": 24,
+        "tokensIn": 610020,
+        "tokensOut": 14024,
+        "cost": 0.8574
+      },
+      {
+        "agent": "implementer",
+        "task": "fix-1",
+        "model": "haiku",
+        "startedAt": "2026-12-30T00:39:23.478Z",
+        "endedAt": "2026-12-30T00:40:55.901Z",
+        "seconds": 92,
+        "turns": 19,
+        "tools": 24,
+        "tokensIn": 536334,
+        "tokensOut": 8140,
+        "cost": 0.0135
+      },
+      {
+        "agent": "test-writer",
+        "task": "fix-1-tests",
+        "model": "sonnet",
+        "startedAt": "2026-12-30T00:39:23.489Z",
+        "endedAt": "2026-12-30T00:42:38.651Z",
+        "seconds": 195,
+        "turns": 11,
+        "tools": 20,
+        "tokensIn": 386486,
+        "tokensOut": 11394,
+        "cost": 0.2686
+      },
+      {
+        "agent": "orchestrator",
+        "task": null,
+        "model": "sonnet",
+        "startedAt": "2026-12-30T00:40:57.899Z",
+        "endedAt": "2026-12-30T01:48:03.913Z",
+        "seconds": 4026,
+        "turns": 7,
+        "tools": 13,
+        "tokensIn": 1671888,
+        "tokensOut": 8278,
+        "cost": 0.3242
+      },
+      {
+        "agent": "reviewer",
+        "task": "round-2",
+        "model": "opus",
+        "startedAt": "2026-12-30T00:44:29.253Z",
+        "endedAt": "2026-12-30T00:52:05.330Z",
+        "seconds": 456,
+        "turns": 10,
+        "tools": 21,
+        "tokensIn": 778594,
+        "tokensOut": 14981,
+        "cost": 0.9949
+      },
+      {
+        "agent": "orchestrator",
+        "task": null,
+        "model": "sonnet",
+        "startedAt": "2026-12-30T04:22:11.095Z",
+        "endedAt": "2026-12-30T04:22:32.826Z",
+        "seconds": 22,
+        "turns": 3,
+        "tools": 6,
+        "tokensIn": 215091,
+        "tokensOut": 1598,
+        "cost": 0.2452
+      }
+    ]
+  }
+}

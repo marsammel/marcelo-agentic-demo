@@ -11,8 +11,6 @@ import java.util.Collections;
 import java.util.List;
 import java.util.UUID;
 import java.util.regex.Pattern;
-import jakarta.ejb.EJB;
-import jakarta.enterprise.context.RequestScoped;
 import jakarta.json.Json;
 import jakarta.json.JsonArray;
 import jakarta.json.JsonArrayBuilder;
@@ -20,46 +18,48 @@ import jakarta.json.JsonObject;
 import jakarta.json.JsonObjectBuilder;
 import jakarta.json.JsonValue;
 import jakarta.json.JsonValue.ValueType;
-import jakarta.ws.rs.GET;
-import jakarta.ws.rs.POST;
-import jakarta.ws.rs.Path;
-import jakarta.ws.rs.Produces;
-import jakarta.ws.rs.core.Context;
-import jakarta.ws.rs.core.HttpHeaders;
-import jakarta.ws.rs.core.MediaType;
-import jakarta.ws.rs.core.Response;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestHeader;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
 
-@Path("/api")
-@RequestScoped
-@Produces(MediaType.APPLICATION_JSON)
+@RestController
+@RequestMapping(path = "/api", produces = MediaType.APPLICATION_JSON_VALUE)
 public class PositionResource {
 
     private static final String PREFIX = "Invalid position payload: ";
     private static final String NO_DEVICE = new UUID(0, 0).toString();
     private static final Pattern GUID = Pattern.compile("[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}");
 
-    @EJB
-    private PositionService positions;
+    private final PositionService positions;
+
+    public PositionResource(PositionService positions) {
+        this.positions = positions;
+    }
 
     /** Accepts one position (202, no body) or a list of them (200, one result per item). */
-    @POST
-    @Path("ingest/positions")
-    public Response ingest(@Context HttpHeaders headers, InputStream body) throws ServiceException, IOException {
-        JsonValue json = JsonBody.read(headers.getMediaType(), body, PREFIX + "body must be valid JSON.");
+    @PostMapping("/ingest/positions")
+    public ResponseEntity<String> ingest(
+        @RequestHeader(name = HttpHeaders.CONTENT_TYPE, required = false) String contentType, InputStream body)
+        throws ServiceException, IOException {
+        JsonValue json = JsonBody.read(contentType, body, PREFIX + "body must be valid JSON.");
         boolean batch = json.getValueType() == ValueType.ARRAY;
         List<PositionReport> reports = parse(json, batch);
         List<ServiceException> results = positions.ingest(reports);
         if (batch) {
-            return Response.ok(summary(reports, results)).build();
+            return ResponseEntity.ok(summary(reports, results));
         }
         if (results.get(0) != null) {
             throw results.get(0);
         }
-        return Response.status(202).build();
+        return ResponseEntity.accepted().build();
     }
 
-    @GET
-    @Path("positions/latest")
+    @GetMapping("/positions/latest")
     public String latest() {
         JsonArrayBuilder all = Json.createArrayBuilder();
         for (Position p : positions.latest()) {

@@ -32,7 +32,7 @@ Found by the [M2 review](reviews/M2-review-1.md). The legacy app differs from .N
 - It reads a timestamp without an offset as UTC. .NET uses the server's time zone.
 
 Two more things the suite can't show:
-- Turning off the rollback in `@ApplicationException(rollback = true)` fails no test. The Spring version needs its own test for this.
+- Turning off rollback fails no parity test. `modern/` covers it with its own `ServiceTransactionTest`; legacy has no test for it.
 - A preflight from an unknown origin is refused correctly, but legacy logs it as an unexpected error.
 
 The `Parallel` tests repeat each race several times. They depend on timing, so a pass is strong evidence and not proof.
