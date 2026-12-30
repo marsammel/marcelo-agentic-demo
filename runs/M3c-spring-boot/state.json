@@ -24,6 +24,12 @@
       "blocker": 0,
       "major": 1,
       "minor": 8
+    },
+    {
+      "at": "2026-12-30T00:52:27.142Z",
+      "blocker": 0,
+      "major": 0,
+      "minor": 3
     }
   ],
   "human": [

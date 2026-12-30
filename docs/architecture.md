@@ -41,7 +41,8 @@ Until it has, say WildFly.
 **7. The outdated library is commons-io 2.11.0** (CVE-2024-47554, fixed in 2.14.0). The flaw is in `XmlStreamReader`; the app only calls `IOUtils`.
 So a scanner flags it, but the app isn't exploitable through it: upgrade it, and explain why it isn't an emergency.
 
-**8. Until Spring Boot (M3c), `modern/` runs on WildFly 42.0.1.Final:** Jakarta EE 11, Java 21 and Hibernate 7.4.
+**8. `modern/` is Spring Boot 4.2 on a plain Java 21 image, with no application server.** It keeps the hand-written JSON code and Parsson, so the wire
+format doesn't move, and rolls back on any exception, as one global rule.
 
 ## Waiting to break in the migration
 Real legacy habits in this code that Java 21 or Spring will not accept as they are:
