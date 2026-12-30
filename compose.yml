@@ -1,4 +1,4 @@
-# docker compose up --build -d        map: http://localhost:5173   legacy app: http://localhost:7001   modern app: http://localhost:8080
+# docker compose up --build -d        map: http://localhost:5173   map for modern: http://localhost:5173/?app=modern   legacy app: http://localhost:7001   modern app: http://localhost:8080
 name: gps
 services:
   legacy-db:
@@ -28,13 +28,13 @@ services:
     healthcheck: { test: ["CMD", "curl", "-fs", "http://localhost:8080/health"], interval: 3s, start_period: 60s, retries: 20 }
 
   web:
-    build: { context: ./web, args: { VITE_API_URL: "http://localhost:7001" } }
+    build: { context: ./web, args: { VITE_API_URL: "http://localhost:7001", VITE_MODERN_API_URL: "http://localhost:8080" } }
     ports: ["127.0.0.1:5173:80"]
 
   simulator:
     image: node:22-alpine
     init: true
     command: ["node", "/simulator/simulator.mjs"]
-    environment: { API: "http://legacy:7001" }
+    environment: { API: "http://legacy:7001,http://modern:8080" }
     volumes: ["./simulator:/simulator:ro"]
-    depends_on: { legacy: { condition: service_healthy } }
+    depends_on: { legacy: { condition: service_healthy }, modern: { condition: service_healthy } }

@@ -1,6 +1,21 @@
 // Thin typed client for the GPS Demo backend (see docs/architecture.md → API v1).
-export const API_URL: string =
-  (import.meta.env.VITE_API_URL as string | undefined) ?? 'http://localhost:5080'
+
+/**
+ * Picks the backend from the page's query string. Only `app=modern` selects the modern address,
+ * and only when that address was built in; every other input answers the legacy address.
+ */
+export function chooseApi(search: string, legacy: string, modern: string | undefined): string {
+  const app = new URLSearchParams(search).get('app')
+  return app === 'modern' && modern ? modern : legacy
+}
+
+const search = (globalThis as { location?: { search: string } }).location?.search ?? ''
+
+export const API_URL: string = chooseApi(
+  search,
+  (import.meta.env.VITE_API_URL as string | undefined) ?? 'http://localhost:5080',
+  import.meta.env.VITE_MODERN_API_URL as string | undefined,
+)
 
 export interface Device {
   id: string

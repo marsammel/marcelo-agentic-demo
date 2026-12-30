@@ -8,6 +8,14 @@
   "windows": [],
   "gates": [],
   "reviews": [],
-  "human": [],
+  "human": [
+    {
+      "askedAt": "2026-12-30T04:28:43.249Z",
+      "at": "2026-12-30T04:29:39.218Z",
+      "checkpoint": "plan",
+      "decision": "approved",
+      "note": "yes"
+    }
+  ],
   "usage": null
 }
