@@ -9,7 +9,9 @@ Always the same exit condition: the parity suite passes, untouched, and every di
 | **M3c** | EJB, JAX-RS and JNDI to Spring Boot | **The one to record.** Three implementers after a shared first wave: `domain` and `service` (transactions, locks), `web` (routes, errors, CORS), build and configuration (POM, `application.yml`, Dockerfile, `compose.yml`) |
 | **M3d** | Vulnerable `commons-io`, and the map and simulator pointed at both apps | Two implementers: `modern` and `web` with `simulator` |
 
-**Left for M3d or M4:** `modern` exits if it starts without its database, so it needs a restart policy outside `docker compose`'s start order.
+**Left for M4:**
+- `modern` exits if it starts without its database, so it needs a restart policy outside `docker compose`'s start order.
+- No gate builds `web/` or runs its tests. The gate should also test which address `API_URL` picks, not only `chooseApi` (M3d review).
 
 **Traps for M3c**
 - Spring doesn't roll back on checked exceptions unless told to. `ServiceException` is checked.

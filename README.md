@@ -27,7 +27,7 @@ docker compose up --build -d     # then open http://localhost:5173
 docker compose down -v           # stop and forget the data
 ```
 The legacy app answers on <http://localhost:7001/api/devices> and the modern one on <http://localhost:8080/api/devices>.
-For now the map and the simulator use legacy only.
+The simulator feeds both. The map shows legacy; add `?app=modern` (<http://localhost:5173/?app=modern>) to see the modern app.
 
 ## Work on it
 Needs Node 22, Git, Claude Code and a container engine such as Rancher Desktop: see [`docs/mac-setup.md`](docs/mac-setup.md).

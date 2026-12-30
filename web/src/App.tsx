@@ -81,7 +81,7 @@ export default function App() {
           trail={trailPoints}
           trailColor={trailColor}
         />
-        <div className="legend">{latest.size} live · polling every 2 s</div>
+        <div className="legend">{latest.size} live · polling every 2 s · {API_URL}</div>
       </main>
     </div>
   )
