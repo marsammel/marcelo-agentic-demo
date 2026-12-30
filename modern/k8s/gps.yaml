@@ -1,11 +1,14 @@
 # Kubernetes manifest for the modern app. Checked by KubernetesManifestTest; no cluster runs it here.
 # Order, by hand (never run by a script):
-#   1. Apply the database schema from db/schema.sql to the database.
+#   1. Apply db/schema.sql to a database named gps that listens on 5432.
 #   2. Create the namespace: kubectl create namespace gps
-#   3. Create the Secret gps-db with the real values (placeholders below):
-#        kubectl -n gps create secret generic gps-db --from-literal=host=<db-host> --from-literal=user=<db-user> --from-literal=password=<db-password>
+#   3. Create the Secret gps-db from an env file that holds the keys host, user and password,
+#      with placeholders only: kubectl -n gps create secret generic gps-db --from-env-file=<env-file>
+#      An empty host silently becomes localhost, so set it. Keep the password off the command line.
 #   4. Build the image: docker build -t gps-modern:1.0.0 modern
+#      A cluster that does not share the local image store needs the image loaded or pushed.
 #   5. Apply this file: kubectl apply -f modern/k8s/gps.yaml
+# The map's CORS origin stays http://localhost:5173.
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -64,15 +67,15 @@ spec:
               path: /health
               port: 8080
             periodSeconds: 2
-            failureThreshold: 30
+            failureThreshold: 60
           readinessProbe:
             httpGet:
               path: /health
               port: 8080
             periodSeconds: 5
+          # TCP, not /health: under database outage or load, /health gets no thread and would restart a recovering app.
           livenessProbe:
-            httpGet:
-              path: /health
+            tcpSocket:
               port: 8080
             periodSeconds: 10
           securityContext:

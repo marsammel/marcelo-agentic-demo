@@ -26,7 +26,7 @@ import org.yaml.snakeyaml.constructor.SafeConstructor;
  *
  * <p>Sources of the expected values: the acceptance criteria and the "Shared by T1 and T2" contract in
  * runs/M4-ci-kubernetes/change.md; port 8080 from the Dockerfile; /health and the 60 seconds from compose.yml
- * (healthcheck of "modern"); DB_HOST, DB_USER and DB_PASSWORD from application.yml; defaults of absent fields
+ * (healthcheck of "modern"); the TCP liveness check from the decision in change.md made after review 1; DB_HOST, DB_USER and DB_PASSWORD from application.yml; defaults of absent fields
  * from the Kubernetes API reference.
  */
 class KubernetesManifestTest {
@@ -52,7 +52,7 @@ class KubernetesManifestTest {
 
     @Test
     void probes_wait_for_health() {
-        for (String name : List.of("startupProbe", "readinessProbe", "livenessProbe")) {
+        for (String name : List.of("startupProbe", "readinessProbe")) {
             Map<?, ?> probe = map(container(), name);
             for (String other : List.of("exec", "tcpSocket", "grpc")) {
                 assertNull(probe.get(other), name + "." + other);
@@ -63,6 +63,15 @@ class KubernetesManifestTest {
             assertTrue(get.get("scheme") == null || "HTTP".equals(get.get("scheme")), name + " scheme");
             assertNull(get.get("host"), name + " must call the pod itself");
         }
+        // change.md, decision on liveness (after review 1): /health shares the request threads, so an HTTP check
+        // would kill the app during a database outage under load. Liveness only opens a TCP connection.
+        Map<?, ?> liveness = map(container(), "livenessProbe");
+        for (String other : List.of("httpGet", "exec", "grpc")) {
+            assertNull(liveness.get(other), "livenessProbe." + other);
+        }
+        Map<?, ?> socket = map(liveness, "tcpSocket");
+        assertEquals(PORT, resolve(socket.get("port")), "livenessProbe port");
+        assertNull(socket.get("host"), "livenessProbe must call the pod itself");
         Map<?, ?> startup = map(container(), "startupProbe");
         long allowed = number(startup, "initialDelaySeconds", 0)
                 + number(startup, "periodSeconds", 10) * number(startup, "failureThreshold", 3);
@@ -102,15 +111,28 @@ class KubernetesManifestTest {
                 assertTrue(List.of("DB_USER", "DB_PASSWORD").contains(variable), "unexpected variable " + variable);
             }
         }
-        Pattern embedded = Pattern.compile("(?i)password\\s*[=:]|spring[._]datasource|://[^/\\s]*:[^/\\s]*@");
+        Pattern embedded = Pattern.compile("(?i)spring[._]datasource|://[^/\\s]*:[^/\\s]*@");
         for (String value : strings(documents())) {
             assertFalse(embedded.matcher(value).find(), "credential in: " + value);
         }
-        // Comments too: an example command may only use placeholders: <password>, $PASSWORD, ... or CHANGE_ME.
-        Pattern assignment = Pattern.compile("(?i)(?:password|user)=([^\\s\\\\]+)");
-        Matcher found = assignment.matcher(text());
+        // Comments too, parsed values, and keys with their values: "password: x" is as much a credential as
+        // "password=x". The text has the comments; entries() has what YAML quoting or block scalars hide in it.
+        assertOnlyPlaceholders(text());
+        strings(documents()).forEach(KubernetesManifestTest::assertOnlyPlaceholders);
+        entries(documents()).forEach(KubernetesManifestTest::assertOnlyPlaceholders);
+    }
+
+    /**
+     * A password or user may only be given a placeholder: <password>, $PASSWORD, ... or CHANGE_ME. "user" must not
+     * follow a letter, so that runAsUser is not one. The value must be on the same line, so that
+     * "key: password" in a secretKeyRef is not read as an assignment.
+     */
+    private static void assertOnlyPlaceholders(String text) {
+        Pattern assignment = Pattern.compile(
+                "(?i)(?:password|passwd|pwd|(?<![a-z])user(?:name)?)[\"']?[ \\t]*[=:][ \\t]*([^\\s\\\\]+)");
+        Matcher found = assignment.matcher(text);
         while (found.find()) {
-            String value = found.group(1).replaceAll("^[\"'`]+|[\"'`,;.)]+$", "");
+            String value = found.group(1).replaceAll("^[\"'`{\\[]+|[\"'`,;.)}\\]]+$", "");
             assertTrue(value.isEmpty() || value.matches("<.*|\\$.*|\\.\\.\\.|…|[A-Z][A-Z_-]+"),
                     "not a placeholder: " + found.group());
         }
@@ -297,6 +319,22 @@ class KubernetesManifestTest {
     private static long number(Map<?, ?> parent, String key, long fallback) {
         Object value = parent.get(key);
         return value == null ? fallback : ((Number) value).longValue();
+    }
+
+    /** Every map key with its scalar value, as "key: value". */
+    private static List<String> entries(Object node) {
+        List<String> entries = new ArrayList<>();
+        if (node instanceof Map<?, ?> m) {
+            m.forEach((k, v) -> {
+                if (v instanceof String || v instanceof Number || v instanceof Boolean) {
+                    entries.add(k + ": " + v.toString().strip());
+                }
+                entries.addAll(entries(v));
+            });
+        } else if (node instanceof List<?> l) {
+            l.forEach(v -> entries.addAll(entries(v)));
+        }
+        return entries;
     }
 
     private static List<String> strings(Object node) {
