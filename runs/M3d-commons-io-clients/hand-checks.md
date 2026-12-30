@@ -24,4 +24,5 @@ Van 23  13.698783 -89.204573 2026-12-30T04:36:04.997Z
 ```
 
 ## H-4, the human at the merge
-Not done yet.
+Asked together with the merge: "Did both maps look right, and do you want me to merge?" The answer was "Approve".
+It approves the merge and does not say what the maps showed.

@@ -1,9 +1,9 @@
 {
   "id": "M3d-commons-io-clients",
   "title": "Vulnerable commons-io, and the map and simulator pointed at both apps",
-  "outcome": "running",
+  "outcome": "done",
   "startedAt": "2026-12-30T04:25:35.003Z",
-  "closedAt": null,
+  "closedAt": "2026-12-30T04:43:44.545Z",
   "pipeline": "agent team",
   "windows": [],
   "gates": [
@@ -33,11 +33,380 @@
       "checkpoint": "plan",
       "decision": "approved",
       "note": "yes"
+    },
+    {
+      "askedAt": "2026-12-30T04:42:12.137Z",
+      "at": "2026-12-30T04:43:44.451Z",
+      "checkpoint": "merge",
+      "decision": "approved",
+      "note": "Approve"
     }
   ],
-  "usage": null,
-  "asked": {
-    "checkpoint": "merge",
-    "at": "2026-12-30T04:42:12.137Z"
+  "usage": {
+    "complete": true,
+    "problems": [],
+    "cost": 2.7872,
+    "parts": [
+      {
+        "who": "main session",
+        "session": "6fc42be0-102c-46fb-a763-f852f0f3abc1",
+        "byModel": {
+          "sonnet": {
+            "turns": 38,
+            "input": 80,
+            "write5m": 0,
+            "write1h": 62793,
+            "read": 4249811,
+            "output": 17855,
+            "cost": 0.8548630999999999
+          }
+        }
+      },
+      {
+        "who": "subagent",
+        "session": "6fc42be0-102c-46fb-a763-f852f0f3abc1",
+        "byModel": {
+          "opus": {
+            "turns": 5,
+            "input": 10,
+            "write5m": 79486,
+            "write1h": 0,
+            "read": 174486,
+            "output": 11661,
+            "cost": 0.6655872
+          }
+        }
+      },
+      {
+        "who": "subagent",
+        "session": "6fc42be0-102c-46fb-a763-f852f0f3abc1",
+        "byModel": {
+          "haiku": {
+            "turns": 7,
+            "input": 14,
+            "write5m": 23340,
+            "write1h": 0,
+            "read": 114249,
+            "output": 2993,
+            "cost": 0.005557889999999999
+          }
+        }
+      },
+      {
+        "who": "subagent",
+        "session": "6fc42be0-102c-46fb-a763-f852f0f3abc1",
+        "byModel": {
+          "sonnet": {
+            "turns": 11,
+            "input": 24,
+            "write5m": 40746,
+            "write1h": 0,
+            "read": 250634,
+            "output": 9634,
+            "cost": 0.2233164
+          }
+        }
+      },
+      {
+        "who": "subagent",
+        "session": "6fc42be0-102c-46fb-a763-f852f0f3abc1",
+        "byModel": {
+          "haiku": {
+            "turns": 12,
+            "input": 24,
+            "write5m": 55320,
+            "write1h": 0,
+            "read": 370025,
+            "output": 16952,
+            "cost": 0.019093649999999997
+          }
+        }
+      },
+      {
+        "who": "subagent",
+        "session": "6fc42be0-102c-46fb-a763-f852f0f3abc1",
+        "byModel": {
+          "haiku": {
+            "turns": 8,
+            "input": 16,
+            "write5m": 34696,
+            "write1h": 0,
+            "read": 134063,
+            "output": 10062,
+            "cost": 0.010710230000000001
+          }
+        }
+      },
+      {
+        "who": "subagent",
+        "session": "6fc42be0-102c-46fb-a763-f852f0f3abc1",
+        "byModel": {
+          "haiku": {
+            "turns": 9,
+            "input": 18,
+            "write5m": 46456,
+            "write1h": 0,
+            "read": 221399,
+            "output": 12211,
+            "cost": 0.014128290000000002
+          }
+        }
+      },
+      {
+        "who": "subagent",
+        "session": "6fc42be0-102c-46fb-a763-f852f0f3abc1",
+        "byModel": {
+          "opus": {
+            "turns": 5,
+            "input": 10,
+            "write5m": 41975,
+            "write1h": 0,
+            "read": 106478,
+            "output": 5164,
+            "cost": 0.3344906
+          }
+        }
+      },
+      {
+        "who": "subagent",
+        "session": "6fc42be0-102c-46fb-a763-f852f0f3abc1",
+        "byModel": {
+          "haiku": {
+            "turns": 12,
+            "input": 26,
+            "write5m": 40814,
+            "write1h": 0,
+            "read": 297291,
+            "output": 7811,
+            "cost": 0.01198276
+          }
+        }
+      },
+      {
+        "who": "subagent",
+        "session": "6fc42be0-102c-46fb-a763-f852f0f3abc1",
+        "byModel": {
+          "opus": {
+            "turns": 10,
+            "input": 20,
+            "write5m": 70068,
+            "write1h": 0,
+            "read": 420318,
+            "output": 10651,
+            "cost": 0.6475036000000001
+          }
+        }
+      }
+    ],
+    "dispatches": [
+      {
+        "agent": "orchestrator",
+        "task": null,
+        "model": "sonnet",
+        "startedAt": "2026-12-30T04:25:35.203Z",
+        "endedAt": "2026-12-30T04:26:30.265Z",
+        "seconds": 55,
+        "turns": 3,
+        "tools": 3,
+        "tokensIn": 253197,
+        "tokensOut": 1386,
+        "cost": 0.0548
+      },
+      {
+        "agent": "scout",
+        "task": "modern-commons-io",
+        "model": "haiku",
+        "startedAt": "2026-12-30T04:25:43.412Z",
+        "endedAt": "2026-12-30T04:26:40.388Z",
+        "seconds": 57,
+        "turns": 9,
+        "tools": 23,
+        "tokensIn": 267873,
+        "tokensOut": 12211,
+        "cost": 0.0141
+      },
+      {
+        "agent": "scout",
+        "task": "web",
+        "model": "haiku",
+        "startedAt": "2026-12-30T04:25:43.423Z",
+        "endedAt": "2026-12-30T04:26:28.852Z",
+        "seconds": 45,
+        "turns": 8,
+        "tools": 27,
+        "tokensIn": 168775,
+        "tokensOut": 10062,
+        "cost": 0.0107
+      },
+      {
+        "agent": "scout",
+        "task": "simulator",
+        "model": "haiku",
+        "startedAt": "2026-12-30T04:25:43.435Z",
+        "endedAt": "2026-12-30T04:26:57.788Z",
+        "seconds": 74,
+        "turns": 12,
+        "tools": 33,
+        "tokensIn": 425369,
+        "tokensOut": 16952,
+        "cost": 0.0191
+      },
+      {
+        "agent": "orchestrator",
+        "task": null,
+        "model": "sonnet",
+        "startedAt": "2026-12-30T04:26:30.291Z",
+        "endedAt": "2026-12-30T04:26:41.816Z",
+        "seconds": 12,
+        "turns": 1,
+        "tools": 0,
+        "tokensIn": 87662,
+        "tokensOut": 42,
+        "cost": 0.016
+      },
+      {
+        "agent": "orchestrator",
+        "task": null,
+        "model": "sonnet",
+        "startedAt": "2026-12-30T04:26:41.839Z",
+        "endedAt": "2026-12-30T04:28:47.512Z",
+        "seconds": 126,
+        "turns": 5,
+        "tools": 3,
+        "tokensIn": 461872,
+        "tokensOut": 1587,
+        "cost": 0.0941
+      },
+      {
+        "agent": "architect",
+        "task": "plan",
+        "model": "opus",
+        "startedAt": "2026-12-30T04:27:01.901Z",
+        "endedAt": "2026-12-30T04:28:36.538Z",
+        "seconds": 95,
+        "turns": 5,
+        "tools": 34,
+        "tokensIn": 253982,
+        "tokensOut": 11661,
+        "cost": 0.6656
+      },
+      {
+        "agent": "orchestrator",
+        "task": null,
+        "model": "sonnet",
+        "startedAt": "2026-12-30T04:29:37.116Z",
+        "endedAt": "2026-12-30T04:31:59.596Z",
+        "seconds": 142,
+        "turns": 6,
+        "tools": 5,
+        "tokensIn": 598539,
+        "tokensOut": 1967,
+        "cost": 0.1058
+      },
+      {
+        "agent": "test-writer",
+        "task": "T1",
+        "model": "sonnet",
+        "startedAt": "2026-12-30T04:29:41.804Z",
+        "endedAt": "2026-12-30T04:31:27.242Z",
+        "seconds": 105,
+        "turns": 11,
+        "tools": 23,
+        "tokensIn": 291404,
+        "tokensOut": 9634,
+        "cost": 0.2233
+      },
+      {
+        "agent": "implementer",
+        "task": "T2",
+        "model": "haiku",
+        "startedAt": "2026-12-30T04:31:36.609Z",
+        "endedAt": "2026-12-30T04:31:55.664Z",
+        "seconds": 19,
+        "turns": 7,
+        "tools": 8,
+        "tokensIn": 137603,
+        "tokensOut": 2993,
+        "cost": 0.0056
+      },
+      {
+        "agent": "implementer",
+        "task": "T3",
+        "model": "haiku",
+        "startedAt": "2026-12-30T04:31:36.620Z",
+        "endedAt": "2026-12-30T04:33:09.210Z",
+        "seconds": 93,
+        "turns": 12,
+        "tools": 24,
+        "tokensIn": 338131,
+        "tokensOut": 7811,
+        "cost": 0.012
+      },
+      {
+        "agent": "orchestrator",
+        "task": null,
+        "model": "sonnet",
+        "startedAt": "2026-12-30T04:31:59.629Z",
+        "endedAt": "2026-12-30T04:37:30.025Z",
+        "seconds": 330,
+        "turns": 14,
+        "tools": 14,
+        "tokensIn": 1642248,
+        "tokensOut": 5544,
+        "cost": 0.3252
+      },
+      {
+        "agent": "reviewer",
+        "task": "behaviour",
+        "model": "opus",
+        "startedAt": "2026-12-30T04:36:19.214Z",
+        "endedAt": "2026-12-30T04:40:07.095Z",
+        "seconds": 228,
+        "turns": 10,
+        "tools": 22,
+        "tokensIn": 490406,
+        "tokensOut": 10651,
+        "cost": 0.6475
+      },
+      {
+        "agent": "reviewer",
+        "task": "security",
+        "model": "opus",
+        "startedAt": "2026-12-30T04:36:19.225Z",
+        "endedAt": "2026-12-30T04:37:27.551Z",
+        "seconds": 68,
+        "turns": 5,
+        "tools": 11,
+        "tokensIn": 148463,
+        "tokensOut": 5164,
+        "cost": 0.3345
+      },
+      {
+        "agent": "orchestrator",
+        "task": null,
+        "model": "sonnet",
+        "startedAt": "2026-12-30T04:37:30.057Z",
+        "endedAt": "2026-12-30T04:43:18.880Z",
+        "seconds": 349,
+        "turns": 8,
+        "tools": 15,
+        "tokensIn": 1121919,
+        "tokensOut": 6361,
+        "cost": 0.2345
+      },
+      {
+        "agent": "orchestrator",
+        "task": null,
+        "model": "sonnet",
+        "startedAt": "2026-12-30T04:43:18.910Z",
+        "endedAt": "2026-12-30T04:43:44.181Z",
+        "seconds": 25,
+        "turns": 1,
+        "tools": 2,
+        "tokensIn": 147247,
+        "tokensOut": 968,
+        "cost": 0.0244
+      }
+    ]
   }
 }
