@@ -1,0 +1,21 @@
+{
+  "id": "M4-ci-kubernetes",
+  "title": "CI and security: Kubernetes manifest for modern, restart policy, prove the gates go red",
+  "outcome": "running",
+  "startedAt": "2026-12-30T17:41:51.309Z",
+  "closedAt": null,
+  "pipeline": "agent team",
+  "windows": [],
+  "gates": [],
+  "reviews": [],
+  "human": [
+    {
+      "askedAt": "2026-12-30T17:46:16.646Z",
+      "at": "2026-12-30T17:56:11.255Z",
+      "checkpoint": "plan",
+      "decision": "approved",
+      "note": "yes"
+    }
+  ],
+  "usage": null
+}
