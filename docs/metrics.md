@@ -13,5 +13,6 @@ Findings are the sum of what every review reported, so one that survives two rev
 | M3c-spring-boot | done | $1.73 | $5.98 | 323 | 0 of 3 | 2 | 0 / 1 / 11 |
 | M3d-commons-io-clients | done | $0.85 | $1.93 | 18 | 0 of 2 | 1 | 0 / 0 / 3 |
 | M4-ci-kubernetes | done | $0.98 | $2.52 | 70 | 0 of 3 | 2 | 0 / 1 / 14 |
+| M5-demo | done | $0.91 | $2.11 | 39 | 0 of 2 | 1 | 0 / 0 / 6 |
 
-**Total, complete runs only (7 of 7):** $27.91
+**Total, complete runs only (8 of 8):** $30.93

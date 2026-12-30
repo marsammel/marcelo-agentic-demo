@@ -1,9 +1,9 @@
 # What the agent workflow measured
 
 Written by hand from `runs/*/state.json` and the review files. The generated table is [metrics.md](metrics.md), and each agent session is in [dashboard.html](dashboard.html).
-M5 is in progress, so it isn't in these figures.
+All eight runs are closed.
 
-## Seven runs
+## Eight runs
 
 | Run | Outcome | Cost | Minutes | Waiting for the human | Gate runs | Review rounds | Blocker / major / minor |
 |---|---|---|---|---|---|---|---|
@@ -14,32 +14,33 @@ M5 is in progress, so it isn't in these figures.
 | M3c Spring Boot | done | $7.71 | 323 | 264 | 3 | 2 | 0 / 1 / 11 |
 | M3d commons-io, clients | done | $2.79 | 18 | 2 | 2 | 1 | 0 / 0 / 3 |
 | M4 CI and Kubernetes | done | $3.49 | 70 | 13 | 3 | 2 | 0 / 1 / 14 |
-| **Total** | | **$27.91** | | | **16, none failed** | **10** | **3 / 2 / 43** |
+| M5 demo | done | $3.03 | 39 | 10 | 2 | 1 | 0 / 0 / 6 |
+| **Total** | | **$30.93** | | | **18, none failed** | **11** | **3 / 2 / 49** |
 
 Sources, in each `state.json`: `usage.cost`, `startedAt` and `closedAt`, `human[].askedAt` and `at`, `gates`, `reviews`.
 
 ## Where the money went
-**By model** (`usage.parts[].byModel`, all seven runs)
+**By model** (`usage.parts[].byModel`, all eight runs)
 
 | Model | Cost | Share |
 |---|---|---|
-| Opus | $20.47 | 73% |
-| Sonnet | $6.74 | 24% |
-| Haiku | $0.70 | 3% |
+| Opus | $22.17 | 72% |
+| Sonnet | $7.85 | 25% |
+| Haiku | $0.92 | 3% |
 
-**By agent** (`usage.dispatches`, the five runs that have it: M3a built again to M4, $22.75)
+**By agent** (`usage.dispatches`, the six runs that have it: M3a built again to M5, $25.78)
 
 | Agent | Sessions | Cost | Share |
 |---|---|---|---|
-| reviewer | 13 | $10.43 | 46% |
-| orchestrator | 28 | $6.66 | 29% |
-| architect | 4 | $3.07 | 14% |
-| test-writer | 6 | $1.89 | 8% |
-| implementer | 10 | $0.48 | 2% |
-| scout | 10 | $0.21 | 1% |
+| reviewer | 15 | $11.57 | 45% |
+| orchestrator | 32 | $7.57 | 29% |
+| architect | 5 | $3.63 | 14% |
+| test-writer | 7 | $2.09 | 8% |
+| implementer | 11 | $0.50 | 2% |
+| scout | 12 | $0.41 | 2% |
 | web-fetch | 1 | $0.01 | under 1% |
 
-In these five runs, implementer sessions were 2% of the cost. Review and coordination were most of it.
+In these six runs, implementer sessions were 2% of the cost. Review and coordination were most of it.
 
 ## What review found that passing gates had not
 - **M3c, major:** a form-encoded request skipped the size limit and could exhaust the heap (`runs/M3c-spring-boot/review-1-security.md`).
