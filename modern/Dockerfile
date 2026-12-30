@@ -3,6 +3,7 @@ WORKDIR /src
 COPY pom.xml .
 COPY src src
 COPY db db
+COPY k8s k8s
 
 # Phase 5 gates, built only when asked for: docker build --target architecture . (or --target coverage)
 FROM sources AS architecture

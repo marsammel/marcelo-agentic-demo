@@ -1,0 +1,104 @@
+# Kubernetes manifest for the modern app. Checked by KubernetesManifestTest; no cluster runs it here.
+# Order, by hand (never run by a script):
+#   1. Apply the database schema from db/schema.sql to the database.
+#   2. Create the Secret gps-db with the real values (placeholders below):
+#        kubectl -n gps create secret generic gps-db --from-literal=host=<db-host> --from-literal=user=<db-user> --from-literal=password=<db-password>
+#   3. Build the image: docker build -t gps-modern:1.0.0 modern
+#   4. Apply this file: kubectl apply -f modern/k8s/gps.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: gps-modern
+  namespace: gps
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: gps-modern
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: gps-modern
+    spec:
+      restartPolicy: Always
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: app
+          image: gps-modern:1.0.0
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 8080
+          env:
+            - name: DB_HOST
+              valueFrom:
+                secretKeyRef:
+                  name: gps-db
+                  key: host
+            - name: DB_USER
+              valueFrom:
+                secretKeyRef:
+                  name: gps-db
+                  key: user
+            - name: DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: gps-db
+                  key: password
+          resources:
+            requests:
+              cpu: 250m
+              memory: 1Gi
+            limits:
+              memory: 1Gi
+          startupProbe:
+            httpGet:
+              path: /health
+              port: 8080
+            periodSeconds: 2
+            failureThreshold: 30
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 8080
+            periodSeconds: 5
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 8080
+            periodSeconds: 10
+          securityContext:
+            allowPrivilegeEscalation: false
+            privileged: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: tmp
+          emptyDir: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: gps-modern
+  namespace: gps
+spec:
+  type: ClusterIP
+  selector:
+    app.kubernetes.io/name: gps-modern
+  ports:
+    - name: http
+      protocol: TCP
+      port: 8080
+      targetPort: 8080
