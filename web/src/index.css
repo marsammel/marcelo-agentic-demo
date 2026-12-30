@@ -32,3 +32,12 @@ input[type='color'] { padding: 0; width: 32px; height: 32px; border-radius: 6px;
 .legend { position: absolute; z-index: 1000; bottom: 18px; left: 12px; background: #fff; padding: 4px 10px; border-radius: 6px; font-size: 13px; box-shadow: 0 1px 3px rgba(0,0,0,.2); }
 
 @media (max-width: 760px) { .layout { grid-template-columns: 1fr; grid-template-rows: 45vh 1fr; } .panel { border-right: 0; border-bottom: 1px solid #e1e4e8; } }
+
+.compare { display: grid; grid-template-columns: 1fr 1fr; height: 100vh; }
+.compare-frame { display: flex; flex-direction: column; min-height: 0; border-right: 1px solid #e1e4e8; background: #fff; }
+.compare-frame:last-child { border-right: 0; }
+.compare-frame h2 { font-size: 16px; margin: 10px 12px 2px; }
+.compare-address { font-size: 13px; color: #6b7280; margin: 0 12px 8px; overflow-wrap: anywhere; }
+.compare-frame iframe { flex: 1; width: 100%; border: 0; min-height: 0; }
+.compare-frame .error { margin: 0 12px; }
+@media (max-width: 900px) { .compare { grid-template-columns: 1fr; grid-template-rows: 1fr 1fr; } .compare-frame:first-child { border-bottom: 1px solid #e1e4e8; } .compare-frame { border-right: 0; } }
