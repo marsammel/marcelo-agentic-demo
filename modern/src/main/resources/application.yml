@@ -13,12 +13,19 @@ spring:
       ddl-auto: none
   web:
     resources:
-      add-mappings: false # without it, PUT with a malformed id answers 405
+      add-mappings: false # the app serves no static files
+  mvc:
+    formcontent:
+      filter:
+        enabled: false # without it, a form-encoded PUT, PATCH or DELETE is read whole, with no size limit
   servlet:
     multipart:
       enabled: false # without it, a bad multipart body isn't 415
   autoconfigure:
     exclude: org.springframework.boot.webmvc.autoconfigure.error.ErrorMvcAutoConfiguration # no /error page
+
+server:
+  max-http-request-header-size: 64KB # legacy accepted headers up to 60,000 bytes
 
 gps:
   cors:

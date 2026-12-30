@@ -12,7 +12,7 @@ COPY --from=build /src/target/surefire-reports/*.xml /
 FROM eclipse-temurin:21-jre
 RUN apt-get update && apt-get install -y --no-install-recommends curl && rm -rf /var/lib/apt/lists/*
 RUN useradd --system gps
-COPY --from=build --chown=gps /src/target/gps.jar /app/app.jar
+COPY --from=build /src/target/gps.jar /app/app.jar
 USER gps
 EXPOSE 8080
 # UTC, because the database columns have no time zone.
