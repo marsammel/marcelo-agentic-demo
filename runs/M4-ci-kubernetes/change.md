@@ -9,11 +9,11 @@ The workflow, the scan, coverage and the web gate are already on `main`, so the 
 - **The manifest is `modern/k8s/gps.yaml`, not `k8s/gps.yaml`.** The gate builds with `modern/` as its Docker context, so a test can't see the root folder. The other way is a human change to `gates.json` (`--build-context`). The orchestrator corrects the layout in `docs/architecture.md`.
 - **One Deployment (one replica) and one ClusterIP Service.** The database is outside the manifest, and so is its schema: apply `modern/db/schema.sql` first, because the app doesn't create it.
 - **Database settings come from a Secret, `gps-db`, that a person creates.** Without it the pod doesn't start. With plain defaults the app would silently try `localhost` with `gps`/`gps`.
-- **All probes use `/health`.** It starts answering only after the app has reached its database once, but it doesn't notice a later outage. A deeper check would need a new endpoint; not here.
+- **Startup and readiness use `/health`; liveness only opens a TCP connection to 8080** (changed after review 1; the approved plan had `/health` for all three). `/health` shares the request threads with the API, so during a database outage under load it times out, and an HTTP liveness check would kill an app that recovers by itself. The cost: a process that accepts connections but answers nothing is not restarted.
 - **`compose.yml` doesn't change.** It already waits for a healthy database.
 
 ## Out of scope
-Ingress, TLS, registry, autoscaling, a database in the cluster, the map in the cluster, CORS settings, `/health`, `compose.yml`, protected files
+Ingress, TLS, NetworkPolicy, login, registry, autoscaling, a database in the cluster, the map in the cluster, CORS settings, `/health`, `compose.yml`, protected files
 
 ## Acceptance criteria
 - **AC-1** If the app exits, for example because its database isn't there yet, then the manifest shall have Kubernetes restart it, with no limit on attempts.
@@ -66,7 +66,9 @@ Ingress, TLS, registry, autoscaling, a database in the cluster, the map in the c
 None. The app's code and image don't change, so nothing for `docs/differences.md`.
 
 ## Risks and assumptions
-- **Readiness doesn't see a database outage.** The pod stays ready and the API answers 500 after about 10 seconds, as it does today.
+- **Readiness doesn't see a database outage.** At low load the pod stays ready and the API answers 500 after about 10 seconds, as it does today. From about 20 requests a second, `/health` times out too and the pod is taken out of the Service until the threads free up.
+- **The database connection sets no `sslmode`** (unchanged URL). With a database across a real network, require TLS.
+- **The API has no login** (existing behaviour) and there is no NetworkPolicy, so any pod that reaches the Service can change data.
 - **1Gi of memory is a guess.** H-1 runs the parity suite under it, which is not a load test.
 - **Each replica can open 20 database connections.** Check the database's limit before adding replicas.
 - **CI can turn red with no code change**, from a new CVE or a Docker Hub limit. Base images aren't pinned. Read the log before blaming the change.
