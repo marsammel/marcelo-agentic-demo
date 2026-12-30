@@ -85,7 +85,7 @@ volume. They must not touch the compose stack.
 
 **T4.** Public methods of the services don't change.
 - `@RestController` with `produces` JSON on the class, and the GUID pattern in the path. No `consumes`: `JsonBody.read(String contentType, InputStream body, String malformed)` decides, and an unreadable
-  content type is 415. `JsonBody.date(JsonObject, String)` keeps its signature. Read at most one byte over the limit, still through `IOUtils`.
+  content type is **400 with the usual error** (changed after approval, from 415: legacy answers 400; a readable type that isn't JSON stays 415). `JsonBody.date(JsonObject, String)` keeps its signature. Read at most one byte over the limit, still through `IOUtils`.
 - `limit` comes from `request.getParameter`. `@RequestParam` turns an empty value into 50 and joins repeated ones. `Location` stays an absolute URL.
 - `HttpProblem` becomes an unchecked exception that carries the response. One `@RestControllerAdvice` replaces the mappers: `ServiceException` and `HttpProblem` as today; Spring's own `ErrorResponse` exceptions
   keep their status and headers (`Allow`) with no body; anything else is logged and becomes 500.
