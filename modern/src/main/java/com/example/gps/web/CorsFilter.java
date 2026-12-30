@@ -6,21 +6,19 @@ import java.util.HashSet;
 import java.util.Set;
 import jakarta.servlet.Filter;
 import jakarta.servlet.FilterChain;
-import jakarta.servlet.FilterConfig;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.ServletRequest;
 import jakarta.servlet.ServletResponse;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
-/** Lets the web app call this API from another port. Allowed origins are set in web.xml. */
-public class CorsFilter implements Filter {
+/** Lets the web app call this API from another port. Allowed origins come from gps.cors.origins. */
+class CorsFilter implements Filter {
 
-    private Set<String> origins;
+    private final Set<String> origins;
 
-    @Override
-    public void init(FilterConfig config) {
-        origins = new HashSet<String>(Arrays.asList(config.getInitParameter("origins").trim().split("\\s*,\\s*")));
+    CorsFilter(String origins) {
+        this.origins = new HashSet<String>(Arrays.asList(origins.trim().split("\\s*,\\s*")));
     }
 
     @Override
@@ -40,10 +38,5 @@ public class CorsFilter implements Filter {
             }
         }
         chain.doFilter(req, res);
-    }
-
-    @Override
-    public void destroy() {
-        origins = null;
     }
 }

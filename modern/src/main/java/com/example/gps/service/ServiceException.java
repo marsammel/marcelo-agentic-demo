@@ -1,9 +1,6 @@
 package com.example.gps.service;
 
-import jakarta.ejb.ApplicationException;
-
-/** An expected failure. The container rolls the transaction back and passes it on unwrapped. */
-@ApplicationException(rollback = true)
+/** An expected failure. The global rollback rule (GpsApplication) rolls the transaction back and passes it on unwrapped. */
 public class ServiceException extends Exception {
 
     private static final long serialVersionUID = 1L;

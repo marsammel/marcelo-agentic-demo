@@ -1,15 +1,15 @@
 package com.example.gps.web;
 
-import jakarta.ws.rs.GET;
-import jakarta.ws.rs.Path;
-import jakarta.ws.rs.Produces;
-import jakarta.ws.rs.core.MediaType;
+import org.springframework.http.MediaType;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
 
-@Path("/health")
-@Produces(MediaType.APPLICATION_JSON)
+@RestController
+@RequestMapping(path = "/health", produces = MediaType.APPLICATION_JSON_VALUE)
 public class HealthResource {
 
-    @GET
+    @GetMapping
     public String health() {
         return "{\"status\":\"ok\"}";
     }

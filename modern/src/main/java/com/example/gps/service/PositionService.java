@@ -15,31 +15,34 @@ import java.util.Map;
 import java.util.Set;
 import java.util.SortedSet;
 import java.util.TreeSet;
-import jakarta.ejb.EJB;
-import jakarta.ejb.Stateless;
-import jakarta.ejb.TransactionAttribute;
-import jakarta.ejb.TransactionAttributeType;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.LockModeType;
 import jakarta.persistence.PersistenceContext;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
+import org.springframework.transaction.annotation.Transactional;
 
-@Stateless
+@Service
 public class PositionService {
 
     public static final int MAX_BATCH_SIZE = 100;
     private static final int HISTORY_SIZE = 200;
     private static final long MAX_FUTURE_SKEW_MS = 5 * 60 * 1000L;
 
-    @PersistenceContext(unitName = "gps")
+    @PersistenceContext
     private EntityManager em;
 
-    @EJB
-    private DeviceService devices;
+    private final DeviceService devices;
+
+    public PositionService(DeviceService devices) {
+        this.devices = devices;
+    }
 
     /**
      * Stores the valid reports and returns one entry per report, in order: null if it was stored, otherwise the reason.
      * One bad report never rejects the others, but the good ones are stored together or not at all.
      */
+    @Transactional
     public List<ServiceException> ingest(List<PositionReport> reports) {
         Date now = new Date();
         ServiceException[] results = new ServiceException[reports.size()];
@@ -72,7 +75,7 @@ public class PositionService {
     }
 
     /** The newest position of each device by recorded time, sorted by device name. */
-    @TransactionAttribute(TransactionAttributeType.SUPPORTS)
+    @Transactional(propagation = Propagation.SUPPORTS)
     public List<Position> latest() {
         List<Position> latest = new ArrayList<Position>();
         Set<Long> seen = new HashSet<Long>();
@@ -91,7 +94,7 @@ public class PositionService {
     }
 
     /** The last positions of a device in order of arrival, newest first. */
-    @TransactionAttribute(TransactionAttributeType.SUPPORTS)
+    @Transactional(propagation = Propagation.SUPPORTS)
     public List<Position> trail(String deviceId, int limit) throws ServiceException {
         if (limit < 1 || limit > HISTORY_SIZE) {
             throw new ServiceException(Kind.VALIDATION, "limit must be between 1 and " + HISTORY_SIZE + ".");
