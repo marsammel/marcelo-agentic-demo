@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
+import os from 'node:os'
 import path from 'node:path'
 import { test } from 'node:test'
 import { decide, readPolicy } from '../../.claude/hooks/guard.mjs'
@@ -32,6 +33,42 @@ const ALLOWED = [
   'cat > docs/notes.md <<EOF\ngit push is never allowed\nEOF', 'git add .gitignore',
 ]
 for (const c of ALLOWED) test(`allows: ${JSON.stringify(c)}`, () => assert.equal(bash(c), null))
+
+// False positives that reviewers hit in M3c and M3d. A reviewer may write nothing in the repo, so it shows them best.
+const review = (command) => as('reviewer', { tool_name: 'Bash', tool_input: { command } })
+for (const c of [
+  // Copying a stream to another is not a write to a file.
+  'mvn test 2>&1 | tail -5', 'ls >&2', 'node x.mjs > /tmp/o.txt 2>&1', 'rm -rf /tmp/copy 2>/dev/null',
+  // cp reads its sources.
+  'cp -r modern /tmp/copy', 'cp modern/pom.xml web/package.json /tmp/copy/', 'cp -t /tmp/copy modern/pom.xml',
+  'Copy-Item -Path modern/pom.xml -Destination /tmp/copy', 'cp modern/pom.xml /tmp/copy 2>/dev/null',
+  // A relative path belongs to the folder the command moved to.
+  'cd /tmp && echo x > notes.txt', 'mkdir -p /tmp/rev && cd /tmp/rev && rm -rf modern', `cd "${os.tmpdir()}"; rm -rf modern`,
+  // Variables with a known value.
+  'S=/tmp/rev; echo x > $S/a.txt', 'S="/tmp/rev" && mkdir -p "$S" && cp -r modern "$S/"', 'export S=/tmp/rev; cd "${S}" && rm -rf modern',
+  'echo x > ~/notes.txt',
+]) test(`reviewer may: ${JSON.stringify(c)}`, () => assert.equal(review(c), null))
+
+// The same fixes must not open a way in.
+for (const c of [
+  'echo x 2>gates.json', 'echo x &> gates.json', 'echo x >& gates.json', 'echo x >| gates.json', '> gates.json',
+  'cp /tmp/x gates.json 2>/dev/null', 'cp /tmp/gates.json .', 'cp /tmp/CLAUDE.md ./', 'cp -t scripts /tmp/a', 'cp -r /tmp/.claude .', 'cp -l gates.json /tmp/x',
+  'cd scripts && rm gates.mjs', 'cd docs; echo x > constitution.md', 'cd /no-such-dir; rm gates.json', 'false && cd /tmp; rm gates.json',
+  '(cd /tmp); rm gates.json', '(cd /tmp && ls) && rm gates.json', 'cd /tmp | rm gates.json', 'if false; then cd /tmp; fi; rm gates.json',
+  'cd /tmp && cd - && rm gates.json', 'S=scripts; rm $S/gates.mjs', 'F=gates.json; echo x > "$F"', 'G=git; $G push',
+  'echo x > $CLAUDE_PROJECT_DIR/gates.json', 'echo x > "$PWD/gates.json"',
+]) test(`still blocks: ${JSON.stringify(c)}`, () => assert.ok(bash(c)))
+
+// A variable the guard cannot resolve, or one in single quotes, stays as written and is judged as a path in the repo.
+for (const c of ['echo x > $UNKNOWN/a', "echo x > '$HOME/a'", 'S=/tmp; S=$(pwd); echo x > $S/a', 'S=/tmp rm $S/a', 'S=/tmp; for S in modern; do rm -rf $S; done'])
+  test(`reviewer may not: ${JSON.stringify(c)}`, () => assert.ok(review(c)))
+
+test('PowerShell assignments give a value, and the command on the right is still checked', () => {
+  const ps = (command) => as('reviewer', { tool_name: 'PowerShell', tool_input: { command } })
+  assert.equal(ps('$S = "/tmp/rev"; echo x > $S/a.txt'), null)
+  assert.equal(ps('$s="/tmp/rev"; Remove-Item $S/a.txt'), null)
+  for (const c of ['$x = Remove-Item gates.json', '$x=Remove-Item gates.json', '$S = "modern"; Remove-Item -Recurse $S']) assert.ok(ps(c), c)
+})
 
 test('protects harness files from the file tools', () => {
   for (const f of ['gates.json', 'GATES.JSON', '.claude/settings.json', `${ROOT}/scripts/gates.mjs`, 'docs/../CLAUDE.md', 'tests/harness/guard.test.mjs']) assert.ok(write(f), f)
