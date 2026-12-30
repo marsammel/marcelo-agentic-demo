@@ -51,7 +51,8 @@ final class JsonBody {
         }
         MediaType type;
         try {
-            type = MediaType.parseMediaType(contentType);
+            // Only the type and subtype count. Parameters such as charset are not checked, as in the legacy app.
+            type = MediaType.parseMediaType(contentType.split(";", 2)[0].trim());
         } catch (InvalidMediaTypeException e) {
             throw HttpProblem.badRequest(malformed);
         }

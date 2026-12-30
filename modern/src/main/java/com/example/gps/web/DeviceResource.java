@@ -84,7 +84,12 @@ public class DeviceResource {
     /** The first value of limit wins. An empty value is not a number, and an absent one is 50. */
     @GetMapping("/{id:" + GUID + "}/positions")
     public String trail(@PathVariable("id") String id, HttpServletRequest request) throws ServiceException {
-        String limit = request.getParameter("limit");
+        String limit;
+        try {
+            limit = request.getParameter("limit");
+        } catch (IllegalStateException e) { // Tomcat's error for a malformed percent-encoding, such as %zz, in the query
+            throw HttpProblem.badRequest("limit must be a number.");
+        }
         int parsed;
         try {
             parsed = Integer.parseInt(limit == null ? "50" : limit);
