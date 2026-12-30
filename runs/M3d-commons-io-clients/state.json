@@ -1,0 +1,13 @@
+{
+  "id": "M3d-commons-io-clients",
+  "title": "Vulnerable commons-io, and the map and simulator pointed at both apps",
+  "outcome": "running",
+  "startedAt": "2026-12-30T04:25:35.003Z",
+  "closedAt": null,
+  "pipeline": "agent team",
+  "windows": [],
+  "gates": [],
+  "reviews": [],
+  "human": [],
+  "usage": null
+}
