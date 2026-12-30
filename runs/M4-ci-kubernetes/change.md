@@ -50,7 +50,7 @@ Ingress, TLS, NetworkPolicy, login, registry, autoscaling, a database in the clu
 
 **T1.** Plain JUnit, no Spring context. Parse with SnakeYAML's `SafeConstructor`; it is already on the classpath through Spring Boot, so `pom.xml` doesn't change. A missing file is a failure, never a skip. Also check:
 - AC-1: the kind is `Deployment`, and `restartPolicy` is absent or `Always`.
-- AC-2: startup, readiness and liveness probes are all HTTP on `/health`, and resolve to port 8080. The startup probe allows at least 60 seconds, as compose does.
+- AC-2: startup and readiness probes are HTTP on `/health`, liveness is a TCP check, and all resolve to port 8080. The startup probe allows at least 60 seconds, as compose does.
 - AC-3: all three variables use `secretKeyRef`, and none is `optional: true`. No `Secret` document, and no literal value for them.
 - AC-4: `runAsNonRoot`, a `runAsUser` above 0, `allowPrivilegeEscalation: false`, all capabilities dropped, not privileged, and `/tmp` mounted from an `emptyDir`.
 - AC-5: no `command` or `args`; `enableServiceLinks: false`. AC-6: the selector matches the pod labels, and the target port resolves to 8080.
@@ -67,6 +67,7 @@ None. The app's code and image don't change, so nothing for `docs/differences.md
 
 ## Risks and assumptions
 - **Readiness doesn't see a database outage.** At low load the pod stays ready and the API answers 500 after about 10 seconds, as it does today. From about 20 requests a second, `/health` times out too and the pod is taken out of the Service until the threads free up.
+- **The TCP liveness check has a limit.** With the database down and 200 requests a second that ignored readiness, connections timed out after about 40 s. With readiness stopping traffic it would take an estimated 500 a second or more.
 - **The database connection sets no `sslmode`** (unchanged URL). With a database across a real network, require TLS.
 - **The API has no login** (existing behaviour) and there is no NetworkPolicy, so any pod that reaches the Service can change data.
 - **1Gi of memory is a guess.** H-1 runs the parity suite under it, which is not a load test.

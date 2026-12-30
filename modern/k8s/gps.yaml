@@ -2,8 +2,8 @@
 # Order, by hand (never run by a script):
 #   1. Apply db/schema.sql to a database named gps that listens on 5432.
 #   2. Create the namespace: kubectl create namespace gps
-#   3. Create the Secret gps-db from an env file that holds the keys host, user and password,
-#      with placeholders only: kubectl -n gps create secret generic gps-db --from-env-file=<env-file>
+#   3. Create the Secret gps-db with the real values, from an env file kept outside the repository
+#      (no quotes around values; keys host, user and password): kubectl -n gps create secret generic gps-db --from-env-file=<env-file>
 #      An empty host silently becomes localhost, so set it. Keep the password off the command line.
 #   4. Build the image: docker build -t gps-modern:1.0.0 modern
 #      A cluster that does not share the local image store needs the image loaded or pushed.

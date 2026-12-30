@@ -7,7 +7,7 @@ legacy/     Java 8 WAR, Java EE 8: JAX-RS, EJB, JPA, JNDI data source. Runs on W
 modern/     Java 21, Spring Boot, container image
 simulator/  sends the same positions to one or several apps
 web/        React map, copied from marcelo-gps-demo. The same build serves both apps.
-k8s/        Kubernetes manifest for modern/
+modern/k8s/ Kubernetes manifest, inside modern/ so that its build can test it
 ```
 
 ```
