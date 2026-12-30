@@ -1,8 +1,17 @@
-FROM maven:3.9-eclipse-temurin-21 AS build
+FROM maven:3.9-eclipse-temurin-21 AS sources
 WORKDIR /src
 COPY pom.xml .
 COPY src src
 COPY db db
+
+# Phase 5 gates, built only when asked for: docker build --target architecture . (or --target coverage)
+FROM sources AS architecture
+RUN --mount=type=cache,target=/root/.m2 mvn -B -q test -Dtest=ArchitectureTest
+
+FROM sources AS coverage
+RUN --mount=type=cache,target=/root/.m2 mvn -B verify -Pcoverage
+
+FROM sources AS build
 RUN --mount=type=cache,target=/root/.m2 mvn -B -q package
 
 # Only the test reports: docker build --target reports --output type=local,dest=target/surefire-reports .
