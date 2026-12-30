@@ -1,10 +1,11 @@
 # Kubernetes manifest for the modern app. Checked by KubernetesManifestTest; no cluster runs it here.
 # Order, by hand (never run by a script):
 #   1. Apply the database schema from db/schema.sql to the database.
-#   2. Create the Secret gps-db with the real values (placeholders below):
+#   2. Create the namespace: kubectl create namespace gps
+#   3. Create the Secret gps-db with the real values (placeholders below):
 #        kubectl -n gps create secret generic gps-db --from-literal=host=<db-host> --from-literal=user=<db-user> --from-literal=password=<db-password>
-#   3. Build the image: docker build -t gps-modern:1.0.0 modern
-#   4. Apply this file: kubectl apply -f modern/k8s/gps.yaml
+#   4. Build the image: docker build -t gps-modern:1.0.0 modern
+#   5. Apply this file: kubectl apply -f modern/k8s/gps.yaml
 apiVersion: apps/v1
 kind: Deployment
 metadata:
