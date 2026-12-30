@@ -11,5 +11,6 @@ Findings are the sum of what every review reported, so one that survives two rev
 | M3a-java-21-build | done | $1.89 | $2.33 | 52 | 0 of 4 | 3 | 3 / 0 / 5 |
 | M3b-jakarta | done | $1.21 | $3.33 | 173 | 0 of 2 | 1 | 0 / 0 / 5 |
 | M3c-spring-boot | done | $1.73 | $5.98 | 323 | 0 of 3 | 2 | 0 / 1 / 11 |
+| M3d-commons-io-clients | done | $0.85 | $1.93 | 18 | 0 of 2 | 1 | 0 / 0 / 3 |
 
-**Total, complete runs only (5 of 5):** $21.63
+**Total, complete runs only (6 of 6):** $24.41
