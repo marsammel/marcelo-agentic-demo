@@ -12,5 +12,6 @@ Findings are the sum of what every review reported, so one that survives two rev
 | M3b-jakarta | done | $1.21 | $3.33 | 173 | 0 of 2 | 1 | 0 / 0 / 5 |
 | M3c-spring-boot | done | $1.73 | $5.98 | 323 | 0 of 3 | 2 | 0 / 1 / 11 |
 | M3d-commons-io-clients | done | $0.85 | $1.93 | 18 | 0 of 2 | 1 | 0 / 0 / 3 |
+| M4-ci-kubernetes | done | $0.98 | $2.52 | 70 | 0 of 3 | 2 | 0 / 1 / 14 |
 
-**Total, complete runs only (6 of 6):** $24.41
+**Total, complete runs only (7 of 7):** $27.91
