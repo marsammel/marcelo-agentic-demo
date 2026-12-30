@@ -1,0 +1,419 @@
+{
+  "id": "M4-ci-kubernetes",
+  "title": "CI and security: Kubernetes manifest for modern, restart policy, prove the gates go red",
+  "outcome": "done",
+  "startedAt": "2026-12-30T17:41:51.309Z",
+  "closedAt": "2026-12-30T18:52:12.592Z",
+  "pipeline": "agent team",
+  "windows": [],
+  "gates": [
+    {
+      "at": "2026-12-30T18:04:23.940Z",
+      "result": "PASS",
+      "failed": []
+    },
+    {
+      "at": "2026-12-30T18:28:45.572Z",
+      "result": "PASS",
+      "failed": []
+    },
+    {
+      "at": "2026-12-30T18:48:42.398Z",
+      "result": "PASS",
+      "failed": []
+    }
+  ],
+  "reviews": [
+    {
+      "at": "2026-12-30T18:20:16.010Z",
+      "blocker": 0,
+      "major": 1,
+      "minor": 9
+    },
+    {
+      "at": "2026-12-30T18:39:00.316Z",
+      "blocker": 0,
+      "major": 0,
+      "minor": 5
+    }
+  ],
+  "human": [
+    {
+      "askedAt": "2026-12-30T17:46:16.646Z",
+      "at": "2026-12-30T17:56:11.255Z",
+      "checkpoint": "plan",
+      "decision": "approved",
+      "note": "yes"
+    },
+    {
+      "askedAt": "2026-12-30T18:48:54.827Z",
+      "at": "2026-12-30T18:52:12.014Z",
+      "checkpoint": "merge",
+      "decision": "approved",
+      "note": "merge"
+    }
+  ],
+  "usage": {
+    "complete": true,
+    "problems": [],
+    "cost": 3.4948,
+    "parts": [
+      {
+        "who": "main session",
+        "session": "63192d39-c8cc-49e3-86e0-dc6ebff85f3d",
+        "byModel": {
+          "sonnet": {
+            "turns": 44,
+            "input": 98,
+            "write5m": 0,
+            "write1h": 63623,
+            "read": 4761997,
+            "output": 24874,
+            "cost": 0.9796277
+          }
+        }
+      },
+      {
+        "who": "subagent",
+        "session": "63192d39-c8cc-49e3-86e0-dc6ebff85f3d",
+        "byModel": {
+          "haiku": {
+            "turns": 11,
+            "input": 22,
+            "write5m": 96271,
+            "write1h": 0,
+            "read": 471652,
+            "output": 39142,
+            "cost": 0.036323595
+          },
+          "haiku-long": {
+            "turns": 1,
+            "input": 2,
+            "write5m": 11984,
+            "write1h": 0,
+            "read": 96271,
+            "output": 112,
+            "cost": 0.01258455
+          }
+        }
+      },
+      {
+        "who": "subagent",
+        "session": "63192d39-c8cc-49e3-86e0-dc6ebff85f3d",
+        "byModel": {
+          "opus": {
+            "turns": 9,
+            "input": 18,
+            "write5m": 58993,
+            "write1h": 0,
+            "read": 345474,
+            "output": 12070,
+            "cost": 0.6055318
+          }
+        }
+      },
+      {
+        "who": "subagent",
+        "session": "63192d39-c8cc-49e3-86e0-dc6ebff85f3d",
+        "byModel": {
+          "haiku": {
+            "turns": 8,
+            "input": 16,
+            "write5m": 49743,
+            "write1h": 0,
+            "read": 206315,
+            "output": 12347,
+            "cost": 0.014456125
+          }
+        }
+      },
+      {
+        "who": "subagent",
+        "session": "63192d39-c8cc-49e3-86e0-dc6ebff85f3d",
+        "byModel": {
+          "sonnet": {
+            "turns": 6,
+            "input": 12,
+            "write5m": 38287,
+            "write1h": 0,
+            "read": 120210,
+            "output": 14897,
+            "cost": 0.25673250000000003
+          }
+        }
+      },
+      {
+        "who": "subagent",
+        "session": "63192d39-c8cc-49e3-86e0-dc6ebff85f3d",
+        "byModel": {
+          "opus": {
+            "turns": 8,
+            "input": 16,
+            "write5m": 58793,
+            "write1h": 0,
+            "read": 297032,
+            "output": 9720,
+            "cost": 0.5478354
+          }
+        }
+      },
+      {
+        "who": "subagent",
+        "session": "63192d39-c8cc-49e3-86e0-dc6ebff85f3d",
+        "byModel": {
+          "sonnet": {
+            "turns": 8,
+            "input": 16,
+            "write5m": 34425,
+            "write1h": 0,
+            "read": 183498,
+            "output": 8163,
+            "cost": 0.1860743
+          }
+        }
+      },
+      {
+        "who": "subagent",
+        "session": "63192d39-c8cc-49e3-86e0-dc6ebff85f3d",
+        "byModel": {
+          "opus": {
+            "turns": 5,
+            "input": 10,
+            "write5m": 54448,
+            "write1h": 0,
+            "read": 132023,
+            "output": 9897,
+            "cost": 0.4966246
+          }
+        }
+      },
+      {
+        "who": "subagent",
+        "session": "63192d39-c8cc-49e3-86e0-dc6ebff85f3d",
+        "byModel": {
+          "haiku": {
+            "turns": 14,
+            "input": 34,
+            "write5m": 116971,
+            "write1h": 0,
+            "read": 333114,
+            "output": 10467,
+            "cost": 0.023189414999999998
+          }
+        }
+      },
+      {
+        "who": "subagent",
+        "session": "63192d39-c8cc-49e3-86e0-dc6ebff85f3d",
+        "byModel": {
+          "opus": {
+            "turns": 4,
+            "input": 8,
+            "write5m": 44072,
+            "write1h": 0,
+            "read": 80157,
+            "output": 4969,
+            "cost": 0.3358034
+          }
+        }
+      }
+    ],
+    "dispatches": [
+      {
+        "agent": "orchestrator",
+        "task": null,
+        "model": "sonnet",
+        "startedAt": "2026-12-30T17:41:51.660Z",
+        "endedAt": "2026-12-30T17:42:50.930Z",
+        "seconds": 59,
+        "turns": 3,
+        "tools": 2,
+        "tokensIn": 243408,
+        "tokensOut": 984,
+        "cost": 0.0462
+      },
+      {
+        "agent": "scout",
+        "task": "runtime",
+        "model": "haiku",
+        "startedAt": "2026-12-30T17:41:57.240Z",
+        "endedAt": "2026-12-30T17:42:49.560Z",
+        "seconds": 52,
+        "turns": 8,
+        "tools": 30,
+        "tokensIn": 256074,
+        "tokensOut": 12347,
+        "cost": 0.0145
+      },
+      {
+        "agent": "scout",
+        "task": "ci",
+        "model": "haiku",
+        "startedAt": "2026-12-30T17:41:57.255Z",
+        "endedAt": "2026-12-30T17:44:45.240Z",
+        "seconds": 168,
+        "turns": 12,
+        "tools": 41,
+        "tokensIn": 676202,
+        "tokensOut": 39254,
+        "cost": 0.0489
+      },
+      {
+        "agent": "orchestrator",
+        "task": null,
+        "model": "sonnet",
+        "startedAt": "2026-12-30T17:42:50.930Z",
+        "endedAt": "2026-12-30T17:49:22.556Z",
+        "seconds": 392,
+        "turns": 5,
+        "tools": 3,
+        "tokensIn": 434552,
+        "tokensOut": 1603,
+        "cost": 0.0906
+      },
+      {
+        "agent": "architect",
+        "task": "plan",
+        "model": "opus",
+        "startedAt": "2026-12-30T17:44:50.465Z",
+        "endedAt": "2026-12-30T17:46:11.858Z",
+        "seconds": 81,
+        "turns": 5,
+        "tools": 28,
+        "tokensIn": 186481,
+        "tokensOut": 9897,
+        "cost": 0.4966
+      },
+      {
+        "agent": "orchestrator",
+        "task": null,
+        "model": "sonnet",
+        "startedAt": "2026-12-30T17:56:08.915Z",
+        "endedAt": "2026-12-30T18:07:09.199Z",
+        "seconds": 660,
+        "turns": 17,
+        "tools": 14,
+        "tokensIn": 1715547,
+        "tokensOut": 6703,
+        "cost": 0.3209
+      },
+      {
+        "agent": "test-writer",
+        "task": "T1",
+        "model": "sonnet",
+        "startedAt": "2026-12-30T17:56:16.365Z",
+        "endedAt": "2026-12-30T17:58:36.033Z",
+        "seconds": 140,
+        "turns": 6,
+        "tools": 12,
+        "tokensIn": 158509,
+        "tokensOut": 14897,
+        "cost": 0.2567
+      },
+      {
+        "agent": "implementer",
+        "task": "T2",
+        "model": "haiku",
+        "startedAt": "2026-12-30T17:58:41.243Z",
+        "endedAt": "2026-12-30T18:40:46.931Z",
+        "seconds": 2526,
+        "turns": 14,
+        "tools": 19,
+        "tokensIn": 450119,
+        "tokensOut": 10467,
+        "cost": 0.0232
+      },
+      {
+        "agent": "reviewer",
+        "task": "behaviour",
+        "model": "opus",
+        "startedAt": "2026-12-30T18:05:13.389Z",
+        "endedAt": "2026-12-30T18:19:43.132Z",
+        "seconds": 870,
+        "turns": 9,
+        "tools": 13,
+        "tokensIn": 404485,
+        "tokensOut": 12070,
+        "cost": 0.6055
+      },
+      {
+        "agent": "reviewer",
+        "task": "security",
+        "model": "opus",
+        "startedAt": "2026-12-30T18:05:13.403Z",
+        "endedAt": "2026-12-30T18:06:02.503Z",
+        "seconds": 49,
+        "turns": 4,
+        "tools": 8,
+        "tokensIn": 124237,
+        "tokensOut": 4969,
+        "cost": 0.3358
+      },
+      {
+        "agent": "orchestrator",
+        "task": null,
+        "model": "sonnet",
+        "startedAt": "2026-12-30T18:07:09.211Z",
+        "endedAt": "2026-12-30T18:21:06.240Z",
+        "seconds": 837,
+        "turns": 9,
+        "tools": 9,
+        "tokensIn": 1064942,
+        "tokensOut": 7673,
+        "cost": 0.2412
+      },
+      {
+        "agent": "test-writer",
+        "task": "T1",
+        "model": "sonnet",
+        "startedAt": "2026-12-30T18:20:16.492Z",
+        "endedAt": "2026-12-30T18:22:21.037Z",
+        "seconds": 125,
+        "turns": 8,
+        "tools": 11,
+        "tokensIn": 217939,
+        "tokensOut": 8163,
+        "cost": 0.1861
+      },
+      {
+        "agent": "orchestrator",
+        "task": null,
+        "model": "sonnet",
+        "startedAt": "2026-12-30T18:21:06.386Z",
+        "endedAt": "2026-12-30T18:49:03.439Z",
+        "seconds": 1677,
+        "turns": 9,
+        "tools": 9,
+        "tokensIn": 1223783,
+        "tokensOut": 7496,
+        "cost": 0.2578
+      },
+      {
+        "agent": "reviewer",
+        "task": "round-2",
+        "model": "opus",
+        "startedAt": "2026-12-30T18:28:55.484Z",
+        "endedAt": "2026-12-30T18:38:40.465Z",
+        "seconds": 585,
+        "turns": 8,
+        "tools": 13,
+        "tokensIn": 355841,
+        "tokensOut": 9720,
+        "cost": 0.5478
+      },
+      {
+        "agent": "orchestrator",
+        "task": null,
+        "model": "sonnet",
+        "startedAt": "2026-12-30T18:51:58.850Z",
+        "endedAt": "2026-12-30T18:52:11.614Z",
+        "seconds": 13,
+        "turns": 1,
+        "tools": 1,
+        "tokensIn": 143486,
+        "tokensOut": 415,
+        "cost": 0.023
+      }
+    ]
+  }
+}

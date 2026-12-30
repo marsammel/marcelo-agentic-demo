@@ -1,0 +1,108 @@
+# Kubernetes manifest for the modern app. Checked by KubernetesManifestTest; no cluster runs it here.
+# Order, by hand (never run by a script):
+#   1. Apply db/schema.sql to a database named gps that listens on 5432.
+#   2. Create the namespace: kubectl create namespace gps
+#   3. Create the Secret gps-db with the real values, from an env file kept outside the repository
+#      (no quotes around values; keys host, user and password): kubectl -n gps create secret generic gps-db --from-env-file=<env-file>
+#      An empty host silently becomes localhost, so set it. Keep the password off the command line.
+#   4. Build the image: docker build -t gps-modern:1.0.0 modern
+#      A cluster that does not share the local image store needs the image loaded or pushed.
+#   5. Apply this file: kubectl apply -f modern/k8s/gps.yaml
+# The map's CORS origin stays http://localhost:5173.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: gps-modern
+  namespace: gps
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: gps-modern
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: gps-modern
+    spec:
+      restartPolicy: Always
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: app
+          image: gps-modern:1.0.0
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 8080
+          env:
+            - name: DB_HOST
+              valueFrom:
+                secretKeyRef:
+                  name: gps-db
+                  key: host
+            - name: DB_USER
+              valueFrom:
+                secretKeyRef:
+                  name: gps-db
+                  key: user
+            - name: DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: gps-db
+                  key: password
+          resources:
+            requests:
+              cpu: 250m
+              memory: 1Gi
+            limits:
+              memory: 1Gi
+          startupProbe:
+            httpGet:
+              path: /health
+              port: 8080
+            periodSeconds: 2
+            failureThreshold: 60
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 8080
+            periodSeconds: 5
+          # TCP, not /health: under database outage or load, /health gets no thread and would restart a recovering app.
+          livenessProbe:
+            tcpSocket:
+              port: 8080
+            periodSeconds: 10
+          securityContext:
+            allowPrivilegeEscalation: false
+            privileged: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: tmp
+          emptyDir: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: gps-modern
+  namespace: gps
+spec:
+  type: ClusterIP
+  selector:
+    app.kubernetes.io/name: gps-modern
+  ports:
+    - name: http
+      protocol: TCP
+      port: 8080
+      targetPort: 8080
