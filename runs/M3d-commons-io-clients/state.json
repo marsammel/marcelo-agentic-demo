@@ -6,7 +6,13 @@
   "closedAt": null,
   "pipeline": "agent team",
   "windows": [],
-  "gates": [],
+  "gates": [
+    {
+      "at": "2026-12-30T04:34:29.663Z",
+      "result": "PASS",
+      "failed": []
+    }
+  ],
   "reviews": [],
   "human": [
     {
