@@ -29,7 +29,7 @@ services:
 
   web:
     build: { context: ./web, args: { VITE_API_URL: "http://localhost:7001", VITE_MODERN_API_URL: "http://localhost:8080" } }
-    ports: ["127.0.0.1:5173:80"]
+    ports: ["127.0.0.1:5173:8080"]
 
   simulator:
     image: node:22-alpine
