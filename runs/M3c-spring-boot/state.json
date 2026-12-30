@@ -1,0 +1,21 @@
+{
+  "id": "M3c-spring-boot",
+  "title": "EJB, JAX-RS and JNDI to Spring Boot",
+  "outcome": "running",
+  "startedAt": "2026-12-29T22:59:38.473Z",
+  "closedAt": null,
+  "pipeline": "agent team",
+  "windows": [],
+  "gates": [],
+  "reviews": [],
+  "human": [
+    {
+      "askedAt": "2026-12-29T23:05:55.642Z",
+      "at": "2026-12-30T00:01:23.940Z",
+      "checkpoint": "plan",
+      "decision": "approved",
+      "note": "yes"
+    }
+  ],
+  "usage": null
+}
