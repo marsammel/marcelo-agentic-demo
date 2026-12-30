@@ -1,0 +1,21 @@
+{
+  "id": "M5-demo",
+  "title": "Demo: side-by-side page, workflow metrics, 10-minute script",
+  "outcome": "running",
+  "startedAt": "2026-12-30T21:43:10.208Z",
+  "closedAt": null,
+  "pipeline": "agent team",
+  "windows": [],
+  "gates": [],
+  "reviews": [],
+  "human": [
+    {
+      "askedAt": "2026-12-30T21:49:20.342Z",
+      "at": "2026-12-30T21:53:10.633Z",
+      "checkpoint": "plan",
+      "decision": "approved",
+      "note": "yes"
+    }
+  ],
+  "usage": null
+}
