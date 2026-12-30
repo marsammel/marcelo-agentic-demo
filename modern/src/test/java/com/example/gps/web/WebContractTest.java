@@ -1,8 +1,10 @@
 package com.example.gps.web;
 
 import static org.junit.jupiter.api.Assertions.assertAll;
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
@@ -20,9 +22,12 @@ import com.example.gps.service.PositionService;
 import jakarta.json.Json;
 import jakarta.json.JsonObject;
 import jakarta.persistence.PersistenceException;
+import java.io.BufferedReader;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
+import java.io.InputStreamReader;
 import java.io.StringReader;
+import java.net.Socket;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
@@ -133,6 +138,46 @@ class WebContractTest {
         verifyNoInteractions(devices, positions);
     }
 
+    /**
+     * Recorded from legacy: {@code charset=bogus} and a {@code charset} with no value are accepted on POST, and the body
+     * is still read as UTF-8 (the accented name came back unchanged).
+     */
+    @Test
+    void an_unusable_charset_parameter_is_still_json() throws Exception {
+        stubWrites();
+        String body = "{\"name\":\"Cami\u00f3n\",\"color\":\"#1e88e5\"}";
+        List<String> types = List.of(JSON + ";charset=bogus", JSON + ";charset");
+        assertAll(types.stream().map(type -> (Executable) () -> {
+            HttpResponse<String> response = send("POST", "/api/devices", type, text(body));
+            assertEquals(201, response.statusCode(), type + ": " + response.body());
+        }));
+        verify(devices, times(types.size())).create("Cami\u00f3n", "#1e88e5", null);
+    }
+
+    /** Recorded from legacy: a form body that cannot be decoded is never looked at. */
+    @Test
+    void a_malformed_form_body_is_ignored() {
+        String form = "application/x-www-form-urlencoded";
+        assertAll(
+            () -> assertUnsupported(send("PUT", "/api/devices/" + ID, form, text("a=%zz")), "PUT a=%zz"),
+            () -> assertEmpty(404, send("DELETE", "/nothing", form, text("a=%zz"))));
+        verifyNoInteractions(devices, positions);
+    }
+
+    /**
+     * Recorded from legacy: it answers these before the form body arrives. Here 20,000,000 bytes are announced and three
+     * are sent, so an app that reads the whole body first (without a limit, for a form) never answers.
+     */
+    @Test
+    void a_form_body_is_not_read_before_answering() {
+        String headers = "Content-Type: application/x-www-form-urlencoded\r\nContent-Length: 20000000\r\n";
+        assertAll(
+            () -> assertStatusLine(415, "PUT", "/api/devices/" + ID, headers, "a=1"),
+            () -> assertStatusLine(405, "PATCH", "/api/devices/" + ID, headers, "a=1"),
+            () -> assertStatusLine(404, "DELETE", "/nothing", headers, "a=1"));
+        verifyNoInteractions(devices, positions);
+    }
+
     // AC-8
 
     @Test
@@ -202,6 +247,16 @@ class WebContractTest {
         assertLimit(trail + "?limit=1&limit=abc", 1);
         assertLimit(trail + "?limit=5&limit=", 5);
         assertLimit(trail, 50); // absent is not empty: the legacy @DefaultValue
+    }
+
+    /**
+     * Recorded from legacy: {@code ?limit=%zz} is 400. Only the status is checked, because legacy sends no body. The
+     * request is written by hand: {@link URI} refuses a bad escape.
+     */
+    @Test
+    void a_badly_encoded_limit_is_400() throws Exception {
+        assertStatusLine(400, "GET", "/api/devices/" + ID + "/positions?limit=%zz", "", "");
+        verifyNoInteractions(positions);
     }
 
     // AC-11
@@ -304,6 +359,21 @@ class WebContractTest {
             request.header("Content-Type", contentType);
         }
         return client.send(request.build(), BodyHandlers.ofString());
+    }
+
+    /** Sends the request exactly as written and checks the status, waiting at most 10 seconds for it. */
+    private void assertStatusLine(int status, String method, String path, String headers, String body)
+        throws IOException {
+        String request = method + " " + path;
+        try (var socket = new Socket("localhost", port)) {
+            socket.setSoTimeout(10_000);
+            String head = request + " HTTP/1.1\r\nHost: localhost:" + port + "\r\nConnection: close\r\n" + headers + "\r\n";
+            socket.getOutputStream().write((head + body).getBytes(StandardCharsets.US_ASCII));
+            var reader = new BufferedReader(new InputStreamReader(socket.getInputStream(), StandardCharsets.US_ASCII));
+            String line = assertDoesNotThrow(reader::readLine, request + ": no answer");
+            assertNotNull(line, request + ": closed without an answer");
+            assertEquals(String.valueOf(status), line.split(" ")[1], request);
+        }
     }
 
     private static BodyPublisher text(String body) {
