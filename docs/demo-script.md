@@ -5,7 +5,7 @@
 node scripts/doctor.mjs
 docker compose up --build -d
 ```
-- Open `http://localhost:5173/?view=compare`. Both maps must show three moving vehicles.
+- Open `http://localhost:5173/?view=compare` in a window about 1920 px wide. Both maps must show three moving vehicles. On a narrower screen, zoom each map out once, or vehicles can leave the view.
 - The map tiles need internet. Without it, the vehicles move on a grey background.
 - Run the parity commands below once, so nothing is downloaded live.
 - Record the backup video.
@@ -21,6 +21,8 @@ docker compose up --build -d
 | 5 to 7 | A trap in the migration: Spring doesn't roll back on checked exceptions by default. The legacy app said so per exception; modern says it once, for all | `@ApplicationException(rollback = true)` in legacy, `rollbackOn = RollbackOn.ALL_EXCEPTIONS` in modern | Code is local, no fallback needed |
 | 7 to 9 | Agents plan, test, build and review in separate sessions. Gates judge the result, and a human approves the plan and the merge | `docs/dashboard.html`, then the form-request finding in `docs/workflow-metrics.md` | Read the figures from the document |
 | 9 to 10 | What isn't proven, and what comes next | The limits below | |
+
+While legacy is stopped, modern updates only every 5 seconds or so, because the simulator waits for both apps. Say so before someone asks. Legacy needs about 20 seconds to come back.
 
 ## Parity, live
 The simulator sends positions to every device it finds, including the suite's test devices, so stop it first.

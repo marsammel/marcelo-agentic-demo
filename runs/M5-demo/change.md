@@ -5,7 +5,7 @@ One address, `http://localhost:5173/?view=compare`, shows the legacy and modern 
 
 ## Decisions
 - **The page is two frames of the map we already have**: `/?app=legacy` and `/?app=modern`. The API client, polling, CORS and both backends don't change. If one app stops, the other frame keeps working.
-- **It never shows legacy under a "Modern" heading.** Today `?app=modern` falls back to legacy silently when the modern address wasn't built in. The comparison page shows an error instead.
+- **It doesn't show legacy under a "Modern" heading when the modern address is missing or the same text.** (Two spellings of one address would pass the check.) Today `?app=modern` falls back to legacy silently when the modern address wasn't built in. The comparison page shows an error instead.
 - **The page doesn't claim that the apps are equal.** The parity suite proves that; the page only lets people see both.
 - **Documents are orchestrator work**, outside the criteria.
 

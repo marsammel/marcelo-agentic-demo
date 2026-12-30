@@ -39,11 +39,13 @@ Sources, in each `state.json`: `usage.cost`, `startedAt` and `closedAt`, `human[
 | scout | 10 | $0.21 | 1% |
 | web-fetch | 1 | $0.01 | under 1% |
 
-Writing the code is the cheap part. Checking it and coordinating it are what cost.
+In these five runs, implementer sessions were 2% of the cost. Review and coordination were most of it.
 
 ## What review found that passing gates had not
 - **M3c, major:** a form-encoded request skipped the size limit and could exhaust the heap (`runs/M3c-spring-boot/review-1-security.md`).
 - **M4, major:** during a database outage under load, Kubernetes would have killed an app that would have recovered (`runs/M4-ci-kubernetes/review-1-behaviour.md`).
+
+The three blockers in the second M3a run were Java 8 to 21 differences that were missing or misstated in `docs/differences.md`, such as sort order for some scripts. The reviewers judged their real impact close to nil.
 
 ## Not recorded
 - H1, M0, M1 and M2 have no run, so no cost or time. M1 and M2 have review files in `docs/reviews/`.
