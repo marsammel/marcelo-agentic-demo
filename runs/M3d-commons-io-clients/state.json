@@ -11,6 +11,11 @@
       "at": "2026-12-30T04:34:29.663Z",
       "result": "PASS",
       "failed": []
+    },
+    {
+      "at": "2026-12-30T04:41:30.660Z",
+      "result": "PASS",
+      "failed": []
     }
   ],
   "reviews": [
@@ -30,5 +35,9 @@
       "note": "yes"
     }
   ],
-  "usage": null
+  "usage": null,
+  "asked": {
+    "checkpoint": "merge",
+    "at": "2026-12-30T04:42:12.137Z"
+  }
 }
