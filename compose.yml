@@ -1,4 +1,4 @@
-# docker compose up --build -d        map: http://localhost:5173   map for modern: http://localhost:5173/?app=modern   legacy app: http://localhost:7001   modern app: http://localhost:8080
+# docker compose up --build -d        map: http://localhost:5173   map for modern: http://localhost:5173/?app=modern   comparison: http://localhost:5173/?view=compare   legacy app: http://localhost:7001   modern app: http://localhost:8080
 name: gps
 services:
   legacy-db:

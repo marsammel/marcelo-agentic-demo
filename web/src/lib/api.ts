@@ -9,13 +9,13 @@ export function chooseApi(search: string, legacy: string, modern: string | undef
   return app === 'modern' && modern ? modern : legacy
 }
 
+export const LEGACY_URL: string =
+  (import.meta.env.VITE_API_URL as string | undefined) ?? 'http://localhost:5080'
+export const MODERN_URL = import.meta.env.VITE_MODERN_API_URL as string | undefined
+
 const search = (globalThis as { location?: { search: string } }).location?.search ?? ''
 
-export const API_URL: string = chooseApi(
-  search,
-  (import.meta.env.VITE_API_URL as string | undefined) ?? 'http://localhost:5080',
-  import.meta.env.VITE_MODERN_API_URL as string | undefined,
-)
+export const API_URL: string = chooseApi(search, LEGACY_URL, MODERN_URL)
 
 export interface Device {
   id: string
