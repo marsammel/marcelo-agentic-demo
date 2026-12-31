@@ -48,3 +48,6 @@ GUARD_UNLOCK=harness claude                # Mac. Or parity, legacy, or several 
 $env:GUARD_UNLOCK = 'harness'; claude      # Windows. Afterwards: Remove-Item Env:GUARD_UNLOCK
 ```
 Run the gates with the same setting, or the protected-files check will fail, as it should.
+
+## License
+[MIT](LICENSE)
