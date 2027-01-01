@@ -5,7 +5,7 @@ One test suite judges both. Claude does most of the work inside a harness that c
 
 I built the legacy app for this demo. It isn't a production system.
 
-**Status:** phase 5 of 6. Both apps pass the same parity suite, and the build, security scan and Kubernetes manifest are in place. The CI workflow has not run on GitHub yet; see the [backlog](backlog/README.md).
+**Status:** phase 5 of 6. Both apps pass the same parity suite, and the build, security scan and Kubernetes manifest are in place. CI passes on GitHub; what is left is in the [backlog](backlog/README.md).
 
 The [dashboard](docs/dashboard.html) is one HTML file: clone the repo and open it in a browser.
 
